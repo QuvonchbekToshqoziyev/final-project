@@ -1,0 +1,16 @@
+name: office_hours_backend
+description: Pure Dart REST API and SQLite database for Team KIWI Office-Hours Booking App.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  shelf: ^1.4.2
+  shelf_router: ^1.1.4
+  sqlite3: ^2.7.5
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.15
