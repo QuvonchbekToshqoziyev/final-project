@@ -1,0 +1,170 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/app_constants.dart';
+import '../../core/date_time_utils.dart';
+import '../../models/office_slot.dart';
+import '../../state/slots_provider.dart';
+import '../../widgets/async_state_view.dart';
+import '../../widgets/five_min_slot_tile.dart';
+import '../../widgets/kiwi_app_bar.dart';
+
+/// Screen 10: Interactive 5-minute slot timeline allowing single (5 min) or
+/// consecutive multi-block (10, 15, 20 min) slot selection.
+class FiveMinuteSlotGridScreen extends ConsumerStatefulWidget {
+  const FiveMinuteSlotGridScreen({super.key, required this.instructorId});
+
+  final String instructorId;
+
+  @override
+  ConsumerState<FiveMinuteSlotGridScreen> createState() => _FiveMinuteSlotGridScreenState();
+}
+
+class _FiveMinuteSlotGridScreenState extends ConsumerState<FiveMinuteSlotGridScreen> {
+  String? _selectedDate;
+  final Set<String> _pickedIds = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final slotsAsync = ref.watch(instructorSlotsProvider(widget.instructorId));
+
+    return Scaffold(
+      appBar: KiwiAppBar(title: '5-Minute Slot Picker'),
+      body: AsyncStateView(
+        value: slotsAsync,
+        onRetry: () => ref.invalidate(instructorSlotsProvider(widget.instructorId)),
+        emptyTitle: 'No 5-minute slots available',
+        builder: (allSlots) {
+          final dates = allSlots.map((s) => s.date).toSet().toList()..sort();
+          final activeDate = _selectedDate ?? (dates.isNotEmpty ? dates.first : '');
+          final daySlots = allSlots.where((s) => s.date == activeDate).toList();
+          final selectedSlots = daySlots.where((s) => _pickedIds.contains(s.id)).toList();
+          final validSelection = selectedSlots.isNotEmpty &&
+              selectedSlots.length <= 4 &&
+              OfficeSlot.areConsecutive(selectedSlots);
+
+          return Column(
+            children: [
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: dates.map((d) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(DateTimeUtils.friendlyDate(d)),
+                        selected: d == activeDate,
+                        onSelected: (_) {
+                          setState(() {
+                            _selectedDate = d;
+                            _pickedIds.clear();
+                          });
+                        },
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  'Tap 1 block (5 min) or up to 4 consecutive blocks (20 min max).',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Expanded(
+                child: GridView.builder(
+                  padding: const EdgeInsets.all(16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 1.65,
+                  ),
+                  itemCount: daySlots.length,
+                  itemBuilder: (context, idx) {
+                    final slot = daySlots[idx];
+                    final isSelected = _pickedIds.contains(slot.id);
+                    return FiveMinSlotTile(
+                      slot: slot,
+                      isSelected: isSelected,
+                      onTap: () {
+                        setState(() {
+                          if (isSelected) {
+                            _pickedIds.remove(slot.id);
+                          } else {
+                            if (_pickedIds.length >= 4) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Maximum 4 consecutive 5-min blocks (20 min).')),
+                              );
+                              return;
+                            }
+                            _pickedIds.add(slot.id);
+                          }
+                        });
+                      },
+                    );
+                  },
+                ),
+              ),
+              SafeArea(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    border: const Border(top: BorderSide(color: Color(0xFFE5E7EB))),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (selectedSlots.isNotEmpty && !OfficeSlot.areConsecutive(selectedSlots))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Text(
+                            'Please select consecutive 5-minute slots.',
+                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                          ),
+                        ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: validSelection
+                              ? () {
+                                  final sorted = [...selectedSlots]
+                                    ..sort((a, b) => DateTimeUtils.toMinutes(a.startTime)
+                                        .compareTo(DateTimeUtils.toMinutes(b.startTime)));
+                                  ref
+                                      .read(selectedSlotIdsProvider.notifier)
+                                      .setSlots(sorted.map((s) => s.id).toList());
+                                  context.pushNamed(
+                                    AppRoutes.bookSlot,
+                                    pathParameters: {
+                                      'instructorId': widget.instructorId,
+                                      'slotId': sorted.first.id,
+                                    },
+                                  );
+                                }
+                              : null,
+                          child: Text(
+                            selectedSlots.isEmpty
+                                ? 'Select 5-Minute Slot(s)'
+                                : validSelection
+                                    ? 'Book ${selectedSlots.length * 5} min (${OfficeSlot.summarizeSelection(selectedSlots).startTime}–${OfficeSlot.summarizeSelection(selectedSlots).endTime})'
+                                    : 'Select Consecutive Slots',
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
