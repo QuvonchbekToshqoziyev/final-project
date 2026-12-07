@@ -1,7 +1,34 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/date_time_utils.dart';
 import '../models/office_slot.dart';
 import 'app_dependencies_provider.dart';
+
+/// Finds [blockCount] contiguous unbooked 5-minute slots on the same date starting at [anchor].
+List<OfficeSlot>? findContiguousWindow(
+  List<OfficeSlot> daySlots,
+  OfficeSlot anchor,
+  int blockCount,
+) {
+  if (anchor.isBooked || blockCount < 1 || blockCount > 4) return null;
+  final available = daySlots.where((s) => !s.isBooked && s.date == anchor.date).toList()
+    ..sort((a, b) => DateTimeUtils.toMinutes(a.startTime).compareTo(DateTimeUtils.toMinutes(b.startTime)));
+  final startIdx = available.indexWhere((s) => s.id == anchor.id);
+  if (startIdx == -1 || startIdx + blockCount > available.length) return null;
+  final window = available.sublist(startIdx, startIdx + blockCount);
+  return OfficeSlot.areConsecutive(window) ? window : null;
+}
+
+class SelectedCampusFloorNotifier extends Notifier<int?> {
+  @override
+  int? build() => null;
+
+  void selectFloor(int? floor) => state = floor;
+}
+
+final selectedCampusFloorProvider = NotifierProvider<SelectedCampusFloorNotifier, int?>(
+  SelectedCampusFloorNotifier.new,
+);
 
 final instructorSlotsProvider =
     FutureProvider.family<List<OfficeSlot>, String>((ref, instructorId) async {
