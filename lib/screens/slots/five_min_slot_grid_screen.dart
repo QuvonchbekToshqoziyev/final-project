@@ -23,6 +23,7 @@ class FiveMinuteSlotGridScreen extends ConsumerStatefulWidget {
 
 class _FiveMinuteSlotGridScreenState extends ConsumerState<FiveMinuteSlotGridScreen> {
   String? _selectedDate;
+  int _presetBlocks = 1;
   final Set<String> _pickedIds = <String>{};
 
   @override
@@ -67,10 +68,33 @@ class _FiveMinuteSlotGridScreenState extends ConsumerState<FiveMinuteSlotGridScr
                   }).toList(),
                 ),
               ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Text('Duration:', style: Theme.of(context).textTheme.labelMedium),
+                    const SizedBox(width: 8),
+                    for (final blocks in const [1, 2, 3, 4])
+                      Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          label: Text('${blocks * 5}m'),
+                          selected: _presetBlocks == blocks,
+                          onSelected: (_) => setState(() {
+                            _presetBlocks = blocks;
+                            _pickedIds.clear();
+                          }),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Text(
-                  'Tap 1 block (5 min) or up to 4 consecutive blocks (20 min max).',
+                  'Pick $_presetBlocks × 5-min (${_presetBlocks * 5} min) or tap adjacent blocks (max 20 min).',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),
@@ -93,6 +117,23 @@ class _FiveMinuteSlotGridScreenState extends ConsumerState<FiveMinuteSlotGridScr
                       isSelected: isSelected,
                       onTap: () {
                         setState(() {
+                          if (_presetBlocks > 1) {
+                            final window = findContiguousWindow(daySlots, slot, _presetBlocks);
+                            if (window == null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Need $_presetBlocks consecutive free blocks (${_presetBlocks * 5} min) from ${slot.startTime}.',
+                                  ),
+                                ),
+                              );
+                              return;
+                            }
+                            _pickedIds
+                              ..clear()
+                              ..addAll(window.map((s) => s.id));
+                            return;
+                          }
                           if (isSelected) {
                             _pickedIds.remove(slot.id);
                           } else {
