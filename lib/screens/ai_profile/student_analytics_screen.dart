@@ -1,0 +1,102 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/app_theme.dart';
+import '../../state/analytics_provider.dart';
+import '../../widgets/kiwi_app_bar.dart';
+
+/// Screen 36: Personal office-hours analytics comparing app speed vs 5-6h email survey baseline.
+class StudentAnalyticsScreen extends ConsumerWidget {
+  const StudentAnalyticsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stats = ref.watch(analyticsSummaryProvider);
+
+    return Scaffold(
+      appBar: KiwiAppBar(title: 'Office-Hours Analytics'),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Card(
+            color: AppTheme.navyPrimary,
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Time Saved vs Email Baseline',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '~${stats.estimatedHoursSaved.toStringAsFixed(0)} hours saved',
+                    style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Based on our midterm survey showing 5–6 hours average wait per email thread.',
+                    style: TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            childAspectRatio: 1.5,
+            children: [
+              _StatCard('Total Bookings', '${stats.totalBookings}', Icons.calendar_month),
+              _StatCard('5-Min Quick Slots', '${stats.fiveMinuteBookingsCount}', Icons.bolt),
+              _StatCard('Confirmed / Active', '${stats.confirmedCount}', Icons.check_circle_outline),
+              _StatCard('Booked Minutes', '${stats.totalBookedMinutes} min', Icons.timer),
+              _StatCard('Custom Requests', '${stats.requestsCount}', Icons.forward_to_inbox),
+              _StatCard('Session Reviews', '${stats.reviewsCount}', Icons.star_outline),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.emoji_events_outlined, color: AppTheme.amberWarning),
+              title: const Text('Most Visited Instructor'),
+              subtitle: Text(stats.topInstructorName, style: const TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard(this.label, this.value, this.icon);
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: AppTheme.skyAccent, size: 22),
+            const Spacer(),
+            Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+            Text(label, style: Theme.of(context).textTheme.bodySmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
