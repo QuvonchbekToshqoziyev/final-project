@@ -1,0 +1,276 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/app_constants.dart';
+import '../../core/app_theme.dart';
+import '../../models/booking.dart';
+import '../../state/analytics_provider.dart';
+import '../../state/bookings_provider.dart';
+import '../../state/notifications_provider.dart';
+import '../../state/profile_provider.dart';
+import '../../state/slots_provider.dart';
+import '../../widgets/booking_card.dart';
+import '../../widgets/kiwi_app_bar.dart';
+import '../../widgets/section_header.dart';
+
+/// Screen 4: Main Dashboard rendered inside the persistent bottom-navigation ShellRoute.
+class HomeShellScreen extends ConsumerWidget {
+  const HomeShellScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unreadCount = ref.watch(notificationsProvider).value?.where((n) => !n.isRead).length ?? 0;
+    final profile = ref.watch(studentProfileProvider);
+    final analytics = ref.watch(analyticsSummaryProvider);
+    final freeToday = ref.watch(todayFreeSlotsProvider).value?.length ?? 0;
+    final bookings = ref.watch(bookingsProvider).value ?? const [];
+    final upcoming = bookings.where((b) => b.status == BookingStatus.confirmed).toList();
+
+    return Scaffold(
+      appBar: KiwiAppBar(
+        title: AppConstants.appName,
+        isRootTab: true,
+        showHomeAction: false,
+        actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            onPressed: () => context.pushNamed(AppRoutes.notifications),
+            icon: Badge(
+              isLabelVisible: unreadCount > 0,
+              label: Text('$unreadCount'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+          ),
+          IconButton(
+            tooltip: 'Settings',
+            onPressed: () => context.pushNamed(AppRoutes.settings),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: () async {
+          ref.invalidate(todayFreeSlotsProvider);
+          await ref.read(bookingsProvider.notifier).refresh();
+        },
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFFEEF3FF), AppTheme.warmSurface],
+              begin: Alignment.topCenter,
+              end: Alignment.center,
+            ),
+          ),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppTheme.navyPrimary, Color(0xFF214286)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppTheme.navyPrimary.withValues(alpha: 0.2),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Hello, ${profile.fullName.split(' ').first} (${profile.cohort})',
+                            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '$freeToday five-minute slots open today · ~${analytics.estimatedHoursSaved.toStringAsFixed(0)}h saved vs email',
+                            style: const TextStyle(color: Colors.white70, fontSize: 13),
+                          ),
+                          const SizedBox(height: 14),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              FilledButton.tonalIcon(
+                                onPressed: () => context.pushNamed(AppRoutes.todayFreeSlots),
+                                icon: const Icon(Icons.bolt),
+                                label: const Text('5-Min Free Today'),
+                              ),
+                              OutlinedButton.icon(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                  side: const BorderSide(color: Colors.white38),
+                                ),
+                                onPressed: () => context.pushNamed(AppRoutes.aiHub),
+                                icon: const Icon(Icons.auto_awesome),
+                                label: const Text('AI Prep Hub'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(
+                        'assets/images/onboarding_slots.jpg',
+                        width: 84,
+                        height: 84,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              SectionHeader(
+                title: 'Quick Actions',
+                actionLabel: 'All Instructors',
+                onAction: () => context.goNamed(AppRoutes.instructors),
+              ),
+              const SizedBox(height: 8),
+              GridView.count(
+                crossAxisCount: 2,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.9,
+                children: [
+                  _QuickActionCard(
+                    icon: Icons.people_outline,
+                    color: AppTheme.skyAccent,
+                    label: 'Browse Instructors',
+                    onTap: () => context.goNamed(AppRoutes.instructors),
+                  ),
+                  _QuickActionCard(
+                    icon: Icons.compare_arrows,
+                    color: AppTheme.emeraldSuccess,
+                    label: 'Compare 5-Min Slots',
+                    onTap: () => context.pushNamed(AppRoutes.slotCompare),
+                  ),
+                  _QuickActionCard(
+                    icon: Icons.map_outlined,
+                    color: AppTheme.amberWarning,
+                    label: 'Campus Room Finder',
+                    onTap: () => context.pushNamed(AppRoutes.campusMap),
+                  ),
+                  _QuickActionCard(
+                    icon: Icons.forward_to_inbox_outlined,
+                    color: AppTheme.indigoSoft,
+                    label: 'Custom Time Request',
+                    onTap: () => context.goNamed(AppRoutes.requests),
+                  ),
+                  _QuickActionCard(
+                    icon: Icons.alarm_outlined,
+                    color: AppTheme.tealAccent,
+                    label: 'Slot Reminders',
+                    onTap: () => context.pushNamed(AppRoutes.reminders),
+                  ),
+                  _QuickActionCard(
+                    icon: Icons.insights_outlined,
+                    color: const Color(0xFFDB2777),
+                    label: 'My Analytics',
+                    onTap: () => context.pushNamed(AppRoutes.analytics),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              SectionHeader(
+                title: 'Upcoming Bookings (${upcoming.length})',
+                actionLabel: 'See all',
+                onAction: () => context.goNamed(AppRoutes.bookings),
+              ),
+              if (upcoming.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        const Text('No upcoming slots booked yet.'),
+                        const SizedBox(height: 8),
+                        TextButton(
+                          onPressed: () => context.goNamed(AppRoutes.instructors),
+                          child: const Text('Find an instructor'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                ...upcoming.take(3).map(
+                      (b) => BookingCard(
+                        booking: b,
+                        onTap: () => context.pushNamed(
+                          AppRoutes.bookingDetail,
+                          pathParameters: {'bookingId': b.id},
+                        ),
+                      ),
+                    ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionCard extends StatelessWidget {
+  const _QuickActionCard({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      color: color.withValues(alpha: 0.08),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: color.withValues(alpha: 0.22)),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 16,
+                backgroundColor: color.withValues(alpha: 0.16),
+                child: Icon(icon, color: color, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
