@@ -31,8 +31,23 @@ class RequestsNotifier extends AsyncNotifier<List<InstructorRequest>> {
     await refresh();
     return updated;
   }
+
+  Future<InstructorRequest> withdrawRequest(String id) {
+    return updateStatus(id, RequestStatus.declined, reply: 'Withdrawn by student');
+  }
 }
 
 final requestsProvider = AsyncNotifierProvider<RequestsNotifier, List<InstructorRequest>>(
   RequestsNotifier.new,
+);
+
+class RequestFilterNotifier extends Notifier<String> {
+  @override
+  String build() => 'All';
+
+  void setFilter(String filter) => state = filter;
+}
+
+final requestFilterProvider = NotifierProvider<RequestFilterNotifier, String>(
+  RequestFilterNotifier.new,
 );

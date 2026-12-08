@@ -33,6 +33,17 @@ class _ReminderFormScreenState extends ConsumerState<ReminderFormScreen> {
     super.dispose();
   }
 
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 14, minute: 0),
+    );
+    if (picked == null) return;
+    final hh = picked.hour.toString().padLeft(2, '0');
+    final mm = picked.minute.toString().padLeft(2, '0');
+    _timeCtrl.text = '$hh:$mm';
+  }
+
   @override
   Widget build(BuildContext context) {
     final instructors = ref.watch(allInstructorsProvider).value ?? const [];
@@ -60,6 +71,7 @@ class _ReminderFormScreenState extends ConsumerState<ReminderFormScreen> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _selectedInstructor,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Instructor'),
                 items: names.map((n) => DropdownMenuItem(value: n, child: Text(n))).toList(),
                 onChanged: (v) {
@@ -69,7 +81,14 @@ class _ReminderFormScreenState extends ConsumerState<ReminderFormScreen> {
               const SizedBox(height: 12),
               TextFormField(
                 controller: _timeCtrl,
-                decoration: const InputDecoration(labelText: 'Slot Time (HH:MM)'),
+                decoration: InputDecoration(
+                  labelText: 'Slot Time (HH:MM)',
+                  suffixIcon: IconButton(
+                    tooltip: 'Pick time',
+                    icon: const Icon(Icons.schedule),
+                    onPressed: _pickTime,
+                  ),
+                ),
                 validator: AppValidators.preferredTime,
               ),
               const SizedBox(height: 12),
