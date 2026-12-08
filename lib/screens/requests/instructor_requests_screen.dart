@@ -35,6 +35,17 @@ class _InstructorRequestsScreenState extends ConsumerState<InstructorRequestsScr
     super.dispose();
   }
 
+  Future<void> _pickTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 16, minute: 15),
+    );
+    if (picked == null) return;
+    final hh = picked.hour.toString().padLeft(2, '0');
+    final mm = picked.minute.toString().padLeft(2, '0');
+    _timeCtrl.text = '$hh:$mm';
+  }
+
   @override
   Widget build(BuildContext context) {
     final instructors = ref.watch(allInstructorsProvider).value ?? const [];
@@ -62,21 +73,36 @@ class _InstructorRequestsScreenState extends ConsumerState<InstructorRequestsScr
                     if (instructors.isNotEmpty)
                       DropdownButtonFormField<String>(
                         initialValue: selectedId,
+                        isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Instructor'),
                         items: instructors
-                            .map((i) => DropdownMenuItem(value: i.id, child: Text('${i.name} (${i.subject})')))
+                            .map((i) => DropdownMenuItem(
+                                  value: i.id,
+                                  child: Text(
+                                    '${i.name} (${i.subject})',
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ))
                             .toList(),
                         onChanged: (v) => setState(() => _selectedInstructorId = v),
                       ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _timeCtrl,
-                      decoration: const InputDecoration(labelText: 'Preferred Time (HH:MM)'),
+                      decoration: InputDecoration(
+                        labelText: 'Preferred Time (HH:MM)',
+                        suffixIcon: IconButton(
+                          tooltip: 'Pick time',
+                          icon: const Icon(Icons.access_time),
+                          onPressed: _pickTime,
+                        ),
+                      ),
                       validator: AppValidators.preferredTime,
                     ),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
+                      runSpacing: 8,
                       children: AppConstants.slotDurationsMinutes.map((mins) {
                         return ChoiceChip(
                           label: Text('$mins min'),
@@ -134,26 +160,56 @@ class _InstructorRequestsScreenState extends ConsumerState<InstructorRequestsScr
             style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          AsyncStateView(
-            value: requestsAsync,
-            onRetry: () => ref.read(requestsProvider.notifier).refresh(),
-            emptyTitle: 'No custom time requests yet',
-            builder: (list) => Column(
-              children: list.map((r) {
-                return Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Text(r.instructorName, style: const TextStyle(fontWeight: FontWeight.w700)),
-                    subtitle: Text('${DateTimeUtils.friendlyDate(r.preferredDate)} · ${r.preferredTime} (${r.durationMinutes} min)'),
-                    trailing: StatusBadge.fromStatus(r.status.value),
-                    onTap: () => context.pushNamed(
-                      AppRoutes.requestDetail,
-                      pathParameters: {'requestId': r.id},
-                    ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: ['All', 'Pending', 'Accepted'].map((filter) {
+                final selectedFilter = ref.watch(requestFilterProvider);
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(filter),
+                    selected: selectedFilter == filter,
+                    onSelected: (_) => ref.read(requestFilterProvider.notifier).setFilter(filter),
                   ),
                 );
               }).toList(),
             ),
+          ),
+          const SizedBox(height: 8),
+          AsyncStateView(
+            value: requestsAsync,
+            onRetry: () => ref.read(requestsProvider.notifier).refresh(),
+            emptyTitle: 'No custom time requests yet',
+            builder: (list) {
+              final selectedFilter = ref.watch(requestFilterProvider);
+              final filtered = list.where((r) {
+                return switch (selectedFilter) {
+                  'Pending' => r.status == RequestStatus.pending,
+                  'Accepted' => r.status == RequestStatus.accepted,
+                  _ => true,
+                };
+              }).toList();
+              if (filtered.isEmpty) {
+                return Text('No $selectedFilter requests yet.');
+              }
+              return Column(
+                children: filtered.map((r) {
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    child: ListTile(
+                      title: Text(r.instructorName, style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text('${DateTimeUtils.friendlyDate(r.preferredDate)} · ${r.preferredTime} (${r.durationMinutes} min)'),
+                      trailing: StatusBadge.fromStatus(r.status.value),
+                      onTap: () => context.pushNamed(
+                        AppRoutes.requestDetail,
+                        pathParameters: {'requestId': r.id},
+                      ),
+                    ),
+                  );
+                }).toList(),
+              );
+            },
           ),
         ],
       ),

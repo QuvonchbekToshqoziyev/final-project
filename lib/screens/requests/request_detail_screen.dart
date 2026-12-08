@@ -68,7 +68,7 @@ class RequestDetailScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                if (req.status == RequestStatus.pending)
+                if (req.status == RequestStatus.pending) ...[
                   SizedBox(
                     width: double.infinity,
                     child: FilledButton.tonal(
@@ -82,6 +82,16 @@ class RequestDetailScreen extends ConsumerWidget {
                       child: const Text('Simulate Instructor Accept (Demo)'),
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () =>
+                          ref.read(requestsProvider.notifier).withdrawRequest(req.id),
+                      child: const Text('Withdraw Request'),
+                    ),
+                  ),
+                ],
                 if (req.status == RequestStatus.accepted)
                   SizedBox(
                     width: double.infinity,
