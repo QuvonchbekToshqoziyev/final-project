@@ -29,7 +29,7 @@ class BookingConfirmationScreen extends ConsumerWidget {
           if (booking == null) {
             return const Center(child: Text('Booking confirmation unavailable.'));
           }
-          return Padding(
+          return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -107,8 +107,15 @@ class _InfoRow extends StatelessWidget {
       child: Row(
         children: [
           Text(label, style: const TextStyle(color: Colors.grey)),
-          const Spacer(),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
         ],
       ),
     );

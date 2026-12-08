@@ -51,24 +51,7 @@ class _BookSlotScreenState extends ConsumerState<BookSlotScreen> {
 
     final targetMins = _overrideDurationMinutes ?? (initial.length * 5);
     final neededBlocks = (targetMins ~/ 5).clamp(1, 4);
-    final startIdx = allSlots.indexWhere((s) => s.id == initial.first.id);
-    if (startIdx == -1 || startIdx + neededBlocks > allSlots.length) {
-      return initial;
-    }
-
-    final candidate = allSlots.sublist(startIdx, startIdx + neededBlocks);
-    if (candidate.any((s) => s.isBooked) || !OfficeSlot.areConsecutive(candidate)) {
-      return initial;
-    }
-    return candidate;
-  }
-
-  bool _canExtendTo(List<OfficeSlot> allSlots, OfficeSlot firstSlot, int durationMinutes) {
-    final neededBlocks = durationMinutes ~/ 5;
-    final startIdx = allSlots.indexWhere((s) => s.id == firstSlot.id);
-    if (startIdx == -1 || startIdx + neededBlocks > allSlots.length) return false;
-    final candidate = allSlots.sublist(startIdx, startIdx + neededBlocks);
-    return !candidate.any((s) => s.isBooked) && OfficeSlot.areConsecutive(candidate);
+    return findContiguousWindow(allSlots, initial.first, neededBlocks) ?? initial;
   }
 
   Future<void> _useAiDraft() async {
@@ -169,8 +152,10 @@ class _BookSlotScreenState extends ConsumerState<BookSlotScreen> {
                       const SizedBox(height: 8),
                       Wrap(
                         spacing: 8,
+                        runSpacing: 8,
                         children: AppConstants.slotDurationsMinutes.map((mins) {
-                          final available = _canExtendTo(allSlots, chosen.first, mins);
+                          final available =
+                              findContiguousWindow(allSlots, chosen.first, mins ~/ 5) != null;
                           return ChoiceChip(
                             label: Text(mins == 5 ? '5 min (Default)' : '$mins min'),
                             selected: summary.durationMinutes == mins,
@@ -183,9 +168,13 @@ class _BookSlotScreenState extends ConsumerState<BookSlotScreen> {
                       const SizedBox(height: 14),
                       DropdownButtonFormField<String>(
                         initialValue: _topicCategory,
+                        isExpanded: true,
                         decoration: const InputDecoration(labelText: 'Topic Category'),
                         items: AppConstants.topicCategories
-                            .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                            .map((t) => DropdownMenuItem(
+                                  value: t,
+                                  child: Text(t, overflow: TextOverflow.ellipsis),
+                                ))
                             .toList(),
                         onChanged: (v) {
                           if (v != null) setState(() => _topicCategory = v);
