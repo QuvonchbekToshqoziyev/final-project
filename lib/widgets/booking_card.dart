@@ -47,9 +47,12 @@ class BookingCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.schedule, size: 15, color: AppTheme.skyAccent),
                   const SizedBox(width: 6),
-                  Text(
-                    '${DateTimeUtils.friendlyDate(booking.date)} · ${booking.timeRange} (${booking.durationMinutes} min)',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                  Expanded(
+                    child: Text(
+                      '${DateTimeUtils.friendlyDate(booking.date)} · ${booking.timeRange} (${booking.durationMinutes} min)',
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ],
               ),
@@ -58,8 +61,13 @@ class BookingCard extends StatelessWidget {
                 children: [
                   const Icon(Icons.meeting_room_outlined, size: 15),
                   const SizedBox(width: 6),
-                  Text('${booking.room} · ${booking.topicCategory}',
-                      style: Theme.of(context).textTheme.bodySmall),
+                  Expanded(
+                    child: Text(
+                      '${booking.room} · ${booking.topicCategory}',
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),

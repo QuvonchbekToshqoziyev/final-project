@@ -19,24 +19,44 @@ class MyBookingsScreen extends ConsumerStatefulWidget {
 
 class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
   String _filter = 'All';
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     final bookingsAsync = ref.watch(bookingsProvider);
+    final counts = ref.watch(bookingCountsProvider);
+    final tabs = [
+      ('All', counts.all),
+      ('Upcoming', counts.upcoming),
+      ('Completed', counts.completed),
+      ('Cancelled', counts.cancelled),
+    ];
 
     return Scaffold(
       appBar: KiwiAppBar(title: 'My Bookings', isRootTab: true),
       body: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+            child: TextField(
+              decoration: const InputDecoration(
+                prefixIcon: Icon(Icons.search),
+                hintText: 'Filter by instructor, room, or reason...',
+                isDense: true,
+              ),
+              onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
+            ),
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
-              children: ['All', 'Upcoming', 'Completed', 'Cancelled'].map((tab) {
+              children: tabs.map((entry) {
+                final (tab, count) = entry;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
-                    label: Text(tab),
+                    label: Text('$tab ($count)'),
                     selected: _filter == tab,
                     onSelected: (_) => setState(() => _filter = tab),
                   ),
@@ -52,12 +72,17 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
               emptySubtitle: 'Pick an instructor and reserve a 5-minute slot in seconds.',
               builder: (list) {
                 final filtered = list.where((b) {
-                  return switch (_filter) {
+                  final matchesStatus = switch (_filter) {
                     'Upcoming' => b.status == BookingStatus.confirmed || b.status == BookingStatus.checkedIn,
                     'Completed' => b.status == BookingStatus.completed,
                     'Cancelled' => b.status == BookingStatus.cancelled,
                     _ => true,
                   };
+                  if (!matchesStatus) return false;
+                  if (_query.isEmpty) return true;
+                  return b.instructorName.toLowerCase().contains(_query) ||
+                      b.room.toLowerCase().contains(_query) ||
+                      b.reason.toLowerCase().contains(_query);
                 }).toList();
 
                 if (filtered.isEmpty) {
