@@ -43,9 +43,12 @@ class AiAssistantHubScreen extends ConsumerWidget {
                         children: [
                           Icon(Icons.auto_awesome, color: Colors.amberAccent),
                           SizedBox(width: 8),
-                          Text(
-                            'Gemini Prep Assistant',
-                            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                          Expanded(
+                            child: Text(
+                              'Gemini Prep Assistant',
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+                            ),
                           ),
                         ],
                       ),
