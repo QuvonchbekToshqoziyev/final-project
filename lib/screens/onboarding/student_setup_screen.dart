@@ -123,6 +123,7 @@ class _StudentSetupScreenState extends ConsumerState<StudentSetupScreen> {
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
                 initialValue: _selectedCohort,
+                isExpanded: true,
                 decoration: const InputDecoration(labelText: 'Cohort'),
                 items: AppConstants.studentCohorts
                     .map((c) => DropdownMenuItem(value: c, child: Text(c)))
