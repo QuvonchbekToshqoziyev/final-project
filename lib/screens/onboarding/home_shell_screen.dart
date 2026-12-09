@@ -25,7 +25,10 @@ class HomeShellScreen extends ConsumerWidget {
     final analytics = ref.watch(analyticsSummaryProvider);
     final freeToday = ref.watch(todayFreeSlotsProvider).value?.length ?? 0;
     final bookings = ref.watch(bookingsProvider).value ?? const [];
-    final upcoming = bookings.where((b) => b.status == BookingStatus.confirmed).toList();
+    final nextSession = ref.watch(nextUpcomingBookingProvider);
+    final upcoming = bookings
+        .where((b) => b.status == BookingStatus.confirmed || b.status == BookingStatus.checkedIn)
+        .toList();
 
     return Scaffold(
       appBar: KiwiAppBar(
@@ -135,6 +138,33 @@ class HomeShellScreen extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              if (nextSession != null) ...[
+                Card(
+                  color: const Color(0xFFE0F2FE),
+                  child: ListTile(
+                    leading: const CircleAvatar(
+                      backgroundColor: AppTheme.skyAccent,
+                      foregroundColor: Colors.white,
+                      child: Icon(Icons.timer_outlined),
+                    ),
+                    title: Text(
+                      'Next: ${nextSession.instructorName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text('${nextSession.room} · ${nextSession.timeRange} (${nextSession.durationMinutes}m)'),
+                    trailing: FilledButton.tonal(
+                      onPressed: () => context.pushNamed(
+                        AppRoutes.bookingCheckIn,
+                        pathParameters: {'bookingId': nextSession.id},
+                      ),
+                      child: const Text('Check In'),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+              ],
               SectionHeader(
                 title: 'Quick Actions',
                 actionLabel: 'All Instructors',
