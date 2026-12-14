@@ -78,6 +78,41 @@ class EmbeddedDartServer {
         return;
       }
 
+      if (method == 'POST' && path.startsWith('/api/instructors/') && path.endsWith('/slots')) {
+        final id = path.split('/')[3];
+        final body = jsonDecode(await utf8.decoder.bind(req).join()) as Map<String, dynamic>;
+        final slots = await _db.addProfessorSlots(
+          instructorId: id,
+          date: body['date'] as String,
+          startTime: body['start_time'] as String,
+          blocks: (body['blocks'] as num?)?.toInt() ?? 6,
+        );
+        await _writeJson(req.response, slots.map((e) => e.toJson()).toList(), status: 201);
+        return;
+      }
+
+      if (method == 'PATCH' && path.startsWith('/api/instructors/') && path.endsWith('/presence')) {
+        final id = path.split('/')[3];
+        final body = jsonDecode(await utf8.decoder.bind(req).join()) as Map<String, dynamic>;
+        final updated = await _db.updateInstructorPresence(
+          id,
+          body['presence_status'] as String? ?? 'available',
+        );
+        await _writeJson(req.response, updated.toJson());
+        return;
+      }
+
+      if (method == 'PATCH' && path.startsWith('/api/slots/')) {
+        final slotId = path.substring('/api/slots/'.length);
+        final body = jsonDecode(await utf8.decoder.bind(req).join()) as Map<String, dynamic>;
+        final updated = await _db.setSlotAvailability(
+          slotId: slotId,
+          isBooked: body['is_booked'] as bool? ?? false,
+        );
+        await _writeJson(req.response, updated.toJson());
+        return;
+      }
+
       if (method == 'GET' && path.startsWith('/api/instructors/') && path.endsWith('/slots')) {
         final id = path.split('/')[3];
         final slots = await _db.getInstructorSlots(id, date: req.uri.queryParameters['date']);

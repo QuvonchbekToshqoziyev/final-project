@@ -86,6 +86,61 @@ Router buildApiRouter(Database db) {
     return _jsonResponse(rows.map(_rowToMap).toList());
   });
 
+  router.post('/api/instructors/<id>/slots', (Request req, String id) async {
+    final body = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+    final date = body['date'] as String;
+    final startTime = body['start_time'] as String;
+    final blocks = (body['blocks'] as num?)?.toInt() ?? 6;
+    final parts = startTime.split(':');
+    final baseMins = (int.parse(parts[0]) * 60) + int.parse(parts[1]);
+    final created = <Map<String, dynamic>>[];
+
+    for (var i = 0; i < blocks; i++) {
+      final sm = baseMins + i * 5;
+      final em = sm + 5;
+      final s = '${(sm ~/ 60).toString().padLeft(2, '0')}:${(sm % 60).toString().padLeft(2, '0')}';
+      final e = '${(em ~/ 60).toString().padLeft(2, '0')}:${(em % 60).toString().padLeft(2, '0')}';
+      final existing = db.select(
+        'SELECT * FROM slots WHERE instructor_id = ? AND date = ? AND start_time = ?;',
+        [id, date, s],
+      );
+      if (existing.isNotEmpty) {
+        created.add(_rowToMap(existing.first));
+        continue;
+      }
+      final slotId = 'slot_prof_${id}_${date.replaceAll('-', '')}_${s.replaceAll(':', '')}';
+      db.execute(
+        'INSERT INTO slots (id, instructor_id, date, start_time, end_time, duration_minutes, is_booked, booking_id) VALUES (?, ?, ?, ?, ?, 5, 0, NULL);',
+        [slotId, id, date, s, e],
+      );
+      created.add(_rowToMap(db.select('SELECT * FROM slots WHERE id = ?;', [slotId]).first));
+    }
+    return _jsonResponse(created, statusCode: 201);
+  });
+
+  router.patch('/api/instructors/<id>/presence', (Request req, String id) async {
+    final body = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+    final status = body['presence_status'] as String? ?? 'available';
+    db.execute('UPDATE instructors SET presence_status = ? WHERE id = ?;', [status, id]);
+    final rows = db.select('SELECT * FROM instructors WHERE id = ?;', [id]);
+    if (rows.isEmpty) return _jsonResponse({'error': 'Instructor not found'}, statusCode: 404);
+    final map = _rowToMap(rows.first);
+    map['cohorts'] = jsonDecode(map['cohorts_json'] as String);
+    return _jsonResponse(map);
+  });
+
+  router.patch('/api/slots/<slotId>', (Request req, String slotId) async {
+    final body = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+    final isBooked = (body['is_booked'] as bool? ?? false) ? 1 : 0;
+    db.execute(
+      'UPDATE slots SET is_booked = ?, booking_id = ? WHERE id = ?;',
+      [isBooked, isBooked == 1 ? 'prof_blocked' : null, slotId],
+    );
+    final rows = db.select('SELECT * FROM slots WHERE id = ?;', [slotId]);
+    if (rows.isEmpty) return _jsonResponse({'error': 'Slot not found'}, statusCode: 404);
+    return _jsonResponse(_rowToMap(rows.first));
+  });
+
   router.get('/api/slots/today', (Request req) {
     final date = req.url.queryParameters['date'];
     final rows = date != null && date.isNotEmpty
