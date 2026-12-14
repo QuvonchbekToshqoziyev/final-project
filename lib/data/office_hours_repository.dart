@@ -74,6 +74,38 @@ class OfficeHoursRepository {
     return raw.cast<Map<String, dynamic>>().map(OfficeSlot.fromJson).toList();
   }
 
+  Future<List<OfficeSlot>> addProfessorSlots({
+    required String instructorId,
+    required String date,
+    required String startTime,
+    required int blocks,
+  }) async {
+    final raw = await apiClient.postJson(
+      '/api/instructors/$instructorId/slots',
+      {'date': date, 'start_time': startTime, 'blocks': blocks},
+    ) as List;
+    return raw.cast<Map<String, dynamic>>().map(OfficeSlot.fromJson).toList();
+  }
+
+  Future<OfficeSlot> setSlotAvailability({
+    required String slotId,
+    required bool isBooked,
+  }) async {
+    final raw = await apiClient.patchJson(
+      '/api/slots/$slotId',
+      {'is_booked': isBooked},
+    ) as Map<String, dynamic>;
+    return OfficeSlot.fromJson(raw);
+  }
+
+  Future<Instructor> updateInstructorPresence(String instructorId, String presenceStatus) async {
+    final raw = await apiClient.patchJson(
+      '/api/instructors/$instructorId/presence',
+      {'presence_status': presenceStatus},
+    ) as Map<String, dynamic>;
+    return Instructor.fromJson(raw);
+  }
+
   Future<List<Booking>> fetchBookings() async {
     final raw = await apiClient.getJson('/api/bookings') as List;
     return raw.cast<Map<String, dynamic>>().map(Booking.fromJson).toList();

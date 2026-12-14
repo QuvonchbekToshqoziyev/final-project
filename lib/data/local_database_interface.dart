@@ -21,6 +21,14 @@ abstract class LocalDatabaseStore {
   Future<Instructor?> getInstructor(String id);
   Future<List<OfficeSlot>> getInstructorSlots(String instructorId, {String? date});
   Future<List<OfficeSlot>> getTodayFreeSlots({String? date});
+  Future<List<OfficeSlot>> addProfessorSlots({
+    required String instructorId,
+    required String date,
+    required String startTime,
+    required int blocks,
+  });
+  Future<OfficeSlot> setSlotAvailability({required String slotId, required bool isBooked});
+  Future<Instructor> updateInstructorPresence(String instructorId, String presenceStatus);
 
   Future<List<Booking>> getBookings();
   Future<Booking> createBooking(Booking booking);

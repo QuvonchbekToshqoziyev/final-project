@@ -294,6 +294,27 @@ class LocalDatabase implements LocalDatabaseStore {
         wing: 'West Wing',
         landmarks: 'Second floor beside the Dean office.',
       ),
+      const CampusRoom(
+        roomNumber: 'Atrium Study Lounge',
+        building: 'Main Academic Block',
+        floor: 1,
+        wing: 'Central Atrium',
+        landmarks: 'Ground floor main entrance, open tables beside the campus coffee bar.',
+      ),
+      const CampusRoom(
+        roomNumber: 'Collaboration Pod A',
+        building: 'Innovation Wing',
+        floor: 2,
+        wing: 'East Wing',
+        landmarks: 'Second floor glass pod near the Robotics & Hackathon open zone.',
+      ),
+      const CampusRoom(
+        roomNumber: 'AI Commons Hub',
+        building: 'AI Research Center',
+        floor: 1,
+        wing: 'South Wing',
+        landmarks: 'Ground floor shared student-faculty meetup tables opposite Reception.',
+      ),
     ];
     for (final r in rooms) {
       batch.insert('campus_rooms', r.toJson());
@@ -905,4 +926,67 @@ class LocalDatabase implements LocalDatabaseStore {
 
   @override
   Future<void> close() async => db.close();
+
+  @override
+  Future<List<OfficeSlot>> addProfessorSlots({
+    required String instructorId,
+    required String date,
+    required String startTime,
+    required int blocks,
+  }) async {
+    final created = <OfficeSlot>[];
+    final baseMins = DateTimeUtils.toMinutes(startTime);
+    for (var i = 0; i < blocks; i++) {
+      final s = DateTimeUtils.fromMinutes(baseMins + i * 5);
+      final e = DateTimeUtils.fromMinutes(baseMins + (i + 1) * 5);
+      final existing = await db.query(
+        'slots',
+        where: 'instructor_id = ? AND date = ? AND start_time = ?',
+        whereArgs: [instructorId, date, s],
+      );
+      if (existing.isNotEmpty) {
+        created.add(OfficeSlot.fromJson(existing.first));
+        continue;
+      }
+      final slot = OfficeSlot(
+        id: 'slot_prof_${instructorId}_${date.replaceAll('-', '')}_${s.replaceAll(':', '')}',
+        instructorId: instructorId,
+        date: date,
+        startTime: s,
+        endTime: e,
+      );
+      await db.insert('slots', slot.toJson(), conflictAlgorithm: ConflictAlgorithm.ignore);
+      created.add(slot);
+    }
+    return created;
+  }
+
+  @override
+  Future<OfficeSlot> setSlotAvailability({
+    required String slotId,
+    required bool isBooked,
+  }) async {
+    await db.update(
+      'slots',
+      {'is_booked': isBooked ? 1 : 0, 'booking_id': isBooked ? 'prof_blocked' : null},
+      where: 'id = ?',
+      whereArgs: [slotId],
+    );
+    final rows = await db.query('slots', where: 'id = ?', whereArgs: [slotId]);
+    if (rows.isEmpty) throw StateError('Slot $slotId not found.');
+    return OfficeSlot.fromJson(rows.first);
+  }
+
+  @override
+  Future<Instructor> updateInstructorPresence(String instructorId, String presenceStatus) async {
+    await db.update(
+      'instructors',
+      {'presence_status': presenceStatus},
+      where: 'id = ?',
+      whereArgs: [instructorId],
+    );
+    final updated = await getInstructor(instructorId);
+    if (updated == null) throw StateError('Instructor $instructorId not found.');
+    return updated;
+  }
 }

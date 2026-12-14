@@ -67,6 +67,35 @@ class WebLocalHttpClient extends http.BaseClient {
         );
         return jsonResp(list.map((e) => e.toJson()).toList());
       }
+      if (method == 'POST' && path.startsWith('/api/instructors/') && path.endsWith('/slots')) {
+        final id = path.split('/')[3];
+        final body = jsonDecode(bodyText) as Map<String, dynamic>;
+        final created = await db.addProfessorSlots(
+          instructorId: id,
+          date: body['date'] as String,
+          startTime: body['start_time'] as String,
+          blocks: (body['blocks'] as num?)?.toInt() ?? 6,
+        );
+        return jsonResp(created.map((e) => e.toJson()).toList(), 201);
+      }
+      if (method == 'PATCH' && path.startsWith('/api/instructors/') && path.endsWith('/presence')) {
+        final id = path.split('/')[3];
+        final body = jsonDecode(bodyText) as Map<String, dynamic>;
+        final updated = await db.updateInstructorPresence(
+          id,
+          body['presence_status'] as String? ?? 'available',
+        );
+        return jsonResp(updated.toJson());
+      }
+      if (method == 'PATCH' && path.startsWith('/api/slots/')) {
+        final slotId = path.substring('/api/slots/'.length);
+        final body = jsonDecode(bodyText) as Map<String, dynamic>;
+        final updated = await db.setSlotAvailability(
+          slotId: slotId,
+          isBooked: body['is_booked'] as bool? ?? false,
+        );
+        return jsonResp(updated.toJson());
+      }
       if (method == 'GET' && path.startsWith('/api/instructors/') && path.endsWith('/slots')) {
         final id = path.split('/')[3];
         final slots = await db.getInstructorSlots(id, date: request.url.queryParameters['date']);
