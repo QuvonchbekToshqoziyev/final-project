@@ -16,6 +16,7 @@ Consistent Riverpod 3.x state management layer separating business logic and asy
 - `reviews_provider.dart`: Manages session reviews and per-booking `meetingNoteProvider`.
 - `ai_provider.dart`: Executes AI agenda/advisor generation and exposes saved AI history.
 - `analytics_provider.dart`: Derives booking counts, 5-minute slot usage, and hours saved compared to the 5–6h email survey baseline.
+- `professor_provider.dart`: Coordinates Professor Portal presence updates, publishing/blocking 5-min slots, external bookings, and request approvals.
 
 ## Main Logic / Flow
 Providers watch `repositoryProvider`, expose `AsyncValue` states (`loading`, `error`, `data`) to `AsyncStateView`, and invalidate dependent slot/notification providers after mutations.

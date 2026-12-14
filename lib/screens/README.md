@@ -1,7 +1,7 @@
 # `lib/screens/`
 
 ## Responsibility
-Organizes all 38 distinct Flutter screens into 6 feature subdirectories divided cleanly among the 5 Team KIWI members.
+Organizes all 41 distinct Flutter screens into 7 feature subdirectories divided cleanly among the 5 Team KIWI members.
 
 ## Contents
 - `onboarding/`: Splash, Onboarding slides, Student Setup form, and Home Dashboard shell (Quvonchbek).
@@ -10,6 +10,7 @@ Organizes all 38 distinct Flutter screens into 6 feature subdirectories divided 
 - `bookings/`: Book slot form, Quick 5-min book, Confirmation, My Bookings, Detail, Cancel, Reschedule, and Check-in timer (Laziz).
 - `requests/`: Instructor custom time requests, Request detail, Reminders, Reminder form, Notifications, Meeting notes, and Session review (Davron).
 - `ai_profile/`: AI hub, AI reason writer, AI slot advisor, AI history, Analytics, Profile, and Settings (Behzod).
+- `professor/`: Professor Portal dashboard, Manage Hours 5-min slot editor, and Add Outside-App Appointment form (Team KIWI).
 
 ## Main Logic / Flow
 Each screen reads Riverpod providers from `lib/state/`, renders loading/error(Retry)/empty states via `AsyncStateView`, and navigates using `GoRouter` named routes in `lib/core/app_router.dart`.

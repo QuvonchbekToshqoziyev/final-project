@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'test_helpers.dart';
 
 void main() {
-  testWidgets('All 38 screens render cleanly at 390x844 phone viewport with zero overflows or errors',
+  testWidgets('All 41 screens render cleanly at 390x844 phone viewport with zero overflows or errors',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -63,6 +63,9 @@ void main() {
       '/analytics',
       '/profile',
       '/settings',
+      '/professor',
+      '/professor/hours',
+      '/professor/external-booking',
     ];
 
     final failures = <String>[];
