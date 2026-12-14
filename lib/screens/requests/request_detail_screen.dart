@@ -30,7 +30,7 @@ class RequestDetailScreen extends ConsumerWidget {
           if (req == null) {
             return const Center(child: Text('Request not found.'));
           }
-          return Padding(
+          return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
