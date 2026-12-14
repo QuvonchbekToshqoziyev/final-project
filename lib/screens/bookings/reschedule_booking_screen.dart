@@ -59,11 +59,11 @@ class _RescheduleBookingScreenState extends ConsumerState<RescheduleBookingScree
               Expanded(
                 child: GridView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 132,
                     mainAxisSpacing: 8,
                     crossAxisSpacing: 8,
-                    childAspectRatio: 1.65,
+                    mainAxisExtent: 60,
                   ),
                   itemCount: open.length,
                   itemBuilder: (context, idx) {
