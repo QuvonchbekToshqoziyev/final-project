@@ -39,37 +39,41 @@ class FiveMinSlotTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(10),
       onTap: disabled ? null : onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: bgColor,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: borderColor, width: isSelected ? 2 : 1),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              slot.startTime,
-              style: TextStyle(
-                color: textColor,
-                fontWeight: FontWeight.w700,
-                fontSize: 13,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                slot.startTime,
+                style: TextStyle(
+                  color: textColor,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
               ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              disabled ? 'Booked' : '5 min',
-              style: TextStyle(
-                color: disabled
-                    ? Colors.grey
-                    : isSelected
-                        ? Colors.white70
-                        : AppTheme.emeraldSuccess,
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
+              const SizedBox(height: 2),
+              Text(
+                disabled ? 'Booked' : '5 min',
+                style: TextStyle(
+                  color: disabled
+                      ? Colors.grey
+                      : isSelected
+                          ? Colors.white70
+                          : AppTheme.emeraldSuccess,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
