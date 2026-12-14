@@ -36,7 +36,7 @@ class _CancelBookingScreenState extends ConsumerState<CancelBookingScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: KiwiAppBar(title: 'Cancel Booking'),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +59,7 @@ class _CancelBookingScreenState extends ConsumerState<CancelBookingScreen> {
                 onTap: () => setState(() => _selectedReason = reason),
               );
             }),
-            const Spacer(),
+            const SizedBox(height: 20),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
