@@ -90,4 +90,9 @@ class AppRoutes {
   static const String analytics = 'analytics';
   static const String profile = 'profile';
   static const String settings = 'settings';
+
+  // Team KIWI — Professor Portal
+  static const String professorPortal = 'professor_portal';
+  static const String professorHours = 'professor_hours';
+  static const String professorExternalBooking = 'professor_external_booking';
 }

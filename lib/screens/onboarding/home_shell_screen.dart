@@ -37,6 +37,11 @@ class HomeShellScreen extends ConsumerWidget {
         showHomeAction: false,
         actions: [
           IconButton(
+            tooltip: 'Professor Portal',
+            onPressed: () => context.pushNamed(AppRoutes.professorPortal),
+            icon: const Icon(Icons.school_outlined),
+          ),
+          IconButton(
             tooltip: 'Notifications',
             onPressed: () => context.pushNamed(AppRoutes.notifications),
             icon: Badge(
@@ -58,9 +63,14 @@ class HomeShellScreen extends ConsumerWidget {
           await ref.read(bookingsProvider.notifier).refresh();
         },
         child: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFFEEF3FF), AppTheme.warmSurface],
+              colors: Theme.of(context).brightness == Brightness.dark
+                  ? [
+                      Theme.of(context).colorScheme.surface,
+                      Theme.of(context).colorScheme.surfaceContainerLowest,
+                    ]
+                  : const [Color(0xFFEEF3FF), AppTheme.warmSurface],
               begin: Alignment.topCenter,
               end: Alignment.center,
             ),
@@ -140,7 +150,9 @@ class HomeShellScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               if (nextSession != null) ...[
                 Card(
-                  color: const Color(0xFFE0F2FE),
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? AppTheme.skyAccent.withValues(alpha: 0.18)
+                      : const Color(0xFFE0F2FE),
                   child: ListTile(
                     leading: const CircleAvatar(
                       backgroundColor: AppTheme.skyAccent,

@@ -23,6 +23,9 @@ import '../screens/onboarding/home_shell_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/onboarding/splash_screen.dart';
 import '../screens/onboarding/student_setup_screen.dart';
+import '../screens/professor/professor_external_booking_screen.dart';
+import '../screens/professor/professor_hours_screen.dart';
+import '../screens/professor/professor_portal_screen.dart';
 import '../screens/requests/instructor_requests_screen.dart';
 import '../screens/requests/meeting_notes_screen.dart';
 import '../screens/requests/notifications_center_screen.dart';
@@ -276,6 +279,21 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
             name: AppRoutes.settings,
             path: '/settings',
             builder: (_, _) => const SettingsScreen(),
+          ),
+          GoRoute(
+            name: AppRoutes.professorPortal,
+            path: '/professor',
+            builder: (_, _) => const ProfessorPortalScreen(),
+          ),
+          GoRoute(
+            name: AppRoutes.professorHours,
+            path: '/professor/hours',
+            builder: (_, _) => const ProfessorHoursScreen(),
+          ),
+          GoRoute(
+            name: AppRoutes.professorExternalBooking,
+            path: '/professor/external-booking',
+            builder: (_, _) => const ProfessorExternalBookingScreen(),
           ),
         ],
       ),

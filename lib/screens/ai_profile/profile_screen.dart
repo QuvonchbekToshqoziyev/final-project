@@ -84,6 +84,13 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: const Icon(Icons.school_outlined),
+                  title: const Text('Professor Portal (Manage Hours & Appts)'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.pushNamed(AppRoutes.professorPortal),
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.settings_outlined),
                   title: const Text('App & Backend Settings'),
                   trailing: const Icon(Icons.chevron_right),
