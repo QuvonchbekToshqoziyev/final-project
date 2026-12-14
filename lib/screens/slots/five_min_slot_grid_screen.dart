@@ -102,11 +102,11 @@ class _FiveMinuteSlotGridScreenState extends ConsumerState<FiveMinuteSlotGridScr
               Expanded(
                 child: GridView.builder(
                   padding: const EdgeInsets.all(16),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 132,
                     mainAxisSpacing: 10,
                     crossAxisSpacing: 10,
-                    childAspectRatio: 1.65,
+                    mainAxisExtent: 60,
                   ),
                   itemCount: daySlots.length,
                   itemBuilder: (context, idx) {
@@ -156,7 +156,9 @@ class _FiveMinuteSlotGridScreenState extends ConsumerState<FiveMinuteSlotGridScr
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
-                    border: const Border(top: BorderSide(color: Color(0xFFE5E7EB))),
+                    border: Border(
+                      top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                    ),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
