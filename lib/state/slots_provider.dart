@@ -30,6 +30,28 @@ final selectedCampusFloorProvider = NotifierProvider<SelectedCampusFloorNotifier
   SelectedCampusFloorNotifier.new,
 );
 
+class SelectedCampusBuildingNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void selectBuilding(String? building) => state = building;
+}
+
+final selectedCampusBuildingProvider = NotifierProvider<SelectedCampusBuildingNotifier, String?>(
+  SelectedCampusBuildingNotifier.new,
+);
+
+class SelectedSpaceFilterNotifier extends Notifier<String> {
+  @override
+  String build() => 'all';
+
+  void selectFilter(String filter) => state = filter;
+}
+
+final selectedSpaceFilterProvider = NotifierProvider<SelectedSpaceFilterNotifier, String>(
+  SelectedSpaceFilterNotifier.new,
+);
+
 final instructorSlotsProvider =
     FutureProvider.family<List<OfficeSlot>, String>((ref, instructorId) async {
   return ref.watch(repositoryProvider).fetchInstructorSlots(instructorId);
