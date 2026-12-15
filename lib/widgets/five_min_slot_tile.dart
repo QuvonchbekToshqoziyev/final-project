@@ -18,22 +18,28 @@ class FiveMinSlotTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final disabled = slot.isBooked;
     final bgColor = disabled
-        ? Colors.grey.withValues(alpha: 0.15)
+        ? scheme.surfaceContainerHighest.withValues(alpha: 0.45)
         : isSelected
-            ? AppTheme.navyPrimary
-            : Colors.white;
+            ? scheme.primary
+            : scheme.surfaceContainerLow;
     final borderColor = disabled
-        ? Colors.grey.shade300
+        ? scheme.outlineVariant
         : isSelected
-            ? AppTheme.navyPrimary
-            : AppTheme.skyAccent.withValues(alpha: 0.45);
+            ? scheme.primary
+            : AppTheme.skyAccent.withValues(alpha: 0.55);
     final textColor = disabled
-        ? Colors.grey
+        ? scheme.onSurfaceVariant
         : isSelected
-            ? Colors.white
-            : AppTheme.navyPrimary;
+            ? scheme.onPrimary
+            : scheme.onSurface;
+    final subColor = disabled
+        ? scheme.onSurfaceVariant
+        : isSelected
+            ? scheme.onPrimary.withValues(alpha: 0.8)
+            : AppTheme.emeraldSuccess;
 
     return InkWell(
       borderRadius: BorderRadius.circular(10),
@@ -63,11 +69,7 @@ class FiveMinSlotTile extends StatelessWidget {
               Text(
                 disabled ? 'Booked' : '5 min',
                 style: TextStyle(
-                  color: disabled
-                      ? Colors.grey
-                      : isSelected
-                          ? Colors.white70
-                          : AppTheme.emeraldSuccess,
+                  color: subColor,
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),

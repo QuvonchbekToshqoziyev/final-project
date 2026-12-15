@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/app_constants.dart';
+import '../../core/app_theme.dart';
 import '../../state/instructors_provider.dart';
 import '../../widgets/async_state_view.dart';
 import '../../widgets/kiwi_app_bar.dart';
@@ -37,23 +38,47 @@ class RoomFinderScreen extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        r.roomNumber,
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              r.roomNumber,
+                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                          Chip(
+                            label: Text(r.spaceLabel),
+                            backgroundColor: (r.isCommonArea ? AppTheme.tealAccent : AppTheme.skyAccent)
+                                .withValues(alpha: 0.14),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 6),
                       Text('${r.building} · Floor ${r.floor} · ${r.wing}'),
                       const Divider(height: 24),
-                      const Text('Walking Directions', style: TextStyle(fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 6),
-                      Text(r.landmarks),
+                      const Text('Quick Navigation Guide', style: TextStyle(fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 10),
+                      _NavStep(icon: Icons.apartment, step: '1. Building', detail: r.building),
+                      _NavStep(icon: Icons.stairs_outlined, step: '2. Level & Wing', detail: 'Floor ${r.floor} · ${r.wing}'),
+                      _NavStep(icon: Icons.place_outlined, step: '3. Landmarks', detail: r.landmarks),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              const Text('Instructors in this room', style: TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                r.isCommonArea ? 'Open Meeting / Study Space' : 'Instructors in this room',
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 8),
+              if (r.isCommonArea && matchingInstructors.isEmpty)
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.groups_outlined),
+                    title: Text('Shared Common Area'),
+                    subtitle: Text('Available as an alternative spot for 5-minute office-hour meetups.'),
+                  ),
+                ),
               ...matchingInstructors.map(
                 (inst) => Card(
                   child: ListTile(
@@ -70,6 +95,37 @@ class RoomFinderScreen extends ConsumerWidget {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _NavStep extends StatelessWidget {
+  const _NavStep({required this.icon, required this.step, required this.detail});
+
+  final IconData icon;
+  final String step;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: AppTheme.skyAccent),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(step, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                Text(detail),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

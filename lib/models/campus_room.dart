@@ -14,6 +14,17 @@ class CampusRoom {
   final String wing;
   final String landmarks;
 
+  bool get isCommonArea {
+    final lower = roomNumber.toLowerCase();
+    return lower.contains('lounge') ||
+        lower.contains('pod') ||
+        lower.contains('hub') ||
+        lower.contains('common') ||
+        lower.contains('atrium');
+  }
+
+  String get spaceLabel => isCommonArea ? 'Common Area' : 'Faculty Office';
+
   factory CampusRoom.fromJson(Map<String, dynamic> json) {
     return CampusRoom(
       roomNumber: json['room_number'] as String,
