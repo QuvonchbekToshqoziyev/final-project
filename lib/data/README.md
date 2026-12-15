@@ -6,8 +6,9 @@ Cross-platform persistence (`sqflite` on mobile/desktop, `SharedPreferences` JSO
 ## Contents
 - `local_database.dart`: Conditional export selecting `local_database_io.dart` (`dart:io`) or `local_database_web.dart` (browser).
 - `local_database_interface.dart`: Platform-neutral `LocalDatabaseStore` contract for CRUD operations.
-- `local_database_io.dart`: SQLite schema, desktop FFI initialization, seed data, and transactional CRUD operations.
+- `local_database_io.dart`: SQLite schema, desktop FFI initialization, and transactional CRUD operations.
 - `local_database_web.dart`: Browser-compatible `SharedPreferences` (`localStorage`) persistence implementing `LocalDatabaseStore`.
+- `seed_fixtures.dart`: Shared canonical seed data builder used by both IO SQLite and Web persistence.
 - `preferences_service.dart`: Persists onboarding completion, student profile, dark mode, server mode, simulated error flag, and Gemini API key.
 - `embedded_dart_server.dart`: Conditional export selecting `embedded_dart_server_io.dart` (`dart:io`) or `embedded_dart_server_stub.dart` (Web).
 - `embedded_dart_server_io.dart`: Runs a real `dart:io` `HttpServer` on localhost backed by `LocalDatabase` so REST calls work out-of-the-box on mobile/desktop.
