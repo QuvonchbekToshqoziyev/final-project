@@ -30,6 +30,9 @@ void seedDatabase(Database db) {
     ('Room 118', 'Design & Media Block', 1, 'South Wing', 'Ground floor near the student coworking atrium.'),
     ('Room 322', 'AI Research Center', 3, 'North Wing', 'Third floor past the Robotics studio.'),
     ('Room 204', 'Main Academic Block', 2, 'West Wing', 'Second floor beside the Dean office.'),
+    ('Atrium Study Lounge', 'Main Academic Block', 1, 'Central Atrium', 'Ground floor main entrance, open tables beside the campus coffee bar.'),
+    ('Collaboration Pod A', 'Innovation Wing', 2, 'East Wing', 'Second floor glass pod near the Robotics & Hackathon open zone.'),
+    ('AI Commons Hub', 'AI Research Center', 1, 'South Wing', 'Ground floor shared student-faculty meetup tables opposite Reception.'),
   ];
 
   final roomStmt = db.prepare(

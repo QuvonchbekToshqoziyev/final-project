@@ -83,4 +83,60 @@ void main() {
     final cancelled = jsonDecode(await cancelRes.readAsString()) as Map<String, dynamic>;
     expect(cancelled['status'], 'cancelled');
   });
+
+  test('Professor endpoints publish/block slots and update presence', () async {
+    final pubRes = await handler(
+      Request(
+        'POST',
+        Uri.parse('http://localhost/api/instructors/inst_karimov/slots'),
+        body: jsonEncode({'date': '2026-12-25', 'start_time': '17:00', 'blocks': 3}),
+      ),
+    );
+    expect(pubRes.statusCode, 201);
+    final created = (jsonDecode(await pubRes.readAsString()) as List).cast<Map<String, dynamic>>();
+    expect(created.length, 3);
+
+    final blockRes = await handler(
+      Request(
+        'PATCH',
+        Uri.parse('http://localhost/api/slots/${created.first['id']}'),
+        body: jsonEncode({'is_booked': true}),
+      ),
+    );
+    expect(blockRes.statusCode, 200);
+    expect((jsonDecode(await blockRes.readAsString()) as Map)['is_booked'], 1);
+
+    final presRes = await handler(
+      Request(
+        'PATCH',
+        Uri.parse('http://localhost/api/instructors/inst_karimov/presence'),
+        body: jsonEncode({'presence_status': 'in_meeting'}),
+      ),
+    );
+    expect(presRes.statusCode, 200);
+    expect((jsonDecode(await presRes.readAsString()) as Map)['presence_status'], 'in_meeting');
+  });
+
+  test('PATCH /api/bookings/:id/reschedule moves reservation to new slots', () async {
+    final slotsRes = await handler(
+      Request('GET', Uri.parse('http://localhost/api/instructors/inst_rashidova/slots')),
+    );
+    final freeSlots = (jsonDecode(await slotsRes.readAsString()) as List)
+        .cast<Map<String, dynamic>>()
+        .where((s) => s['is_booked'] == 0)
+        .take(2)
+        .toList();
+
+    final reschedRes = await handler(
+      Request(
+        'PATCH',
+        Uri.parse('http://localhost/api/bookings/bk_seed_2/reschedule'),
+        body: jsonEncode({'slots': freeSlots}),
+      ),
+    );
+    expect(reschedRes.statusCode, 200);
+    final updated = jsonDecode(await reschedRes.readAsString()) as Map<String, dynamic>;
+    expect(updated['duration_minutes'], 10);
+    expect((updated['slot_ids'] as List).length, 2);
+  });
 }

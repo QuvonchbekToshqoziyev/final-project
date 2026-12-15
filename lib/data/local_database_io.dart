@@ -18,6 +18,7 @@ import '../models/office_slot.dart';
 import '../models/reminder.dart';
 import '../models/session_review.dart';
 import 'local_database_interface.dart';
+import 'seed_fixtures.dart';
 
 /// Persistent SQLite database (`sqflite` on mobile, `sqflite_common_ffi` on desktop/tests).
 class LocalDatabase implements LocalDatabaseStore {
@@ -240,174 +241,15 @@ class LocalDatabase implements LocalDatabaseStore {
 
   Future<void> _insertSeedData() async {
     final batch = db.batch();
+    final seed = SeedFixtures.build();
 
-    final cohorts = [
-      const Cohort(code: 'SE-24', title: 'Software Engineering 2024', department: 'Software Engineering', studentCount: 34),
-      const Cohort(code: 'SE-25', title: 'Software Engineering 2025', department: 'Software Engineering', studentCount: 38),
-      const Cohort(code: 'CS-24', title: 'Computer Science 2024', department: 'Computer Science', studentCount: 32),
-      const Cohort(code: 'AI-24', title: 'Artificial Intelligence 2024', department: 'AI & Data Science', studentCount: 28),
-    ];
-    for (final c in cohorts) {
+    for (final c in seed.cohorts) {
       batch.insert('cohorts', c.toJson());
     }
-
-    final rooms = [
-      const CampusRoom(
-        roomNumber: 'Room 305',
-        building: 'Main Academic Block',
-        floor: 3,
-        wing: 'East Wing',
-        landmarks: 'Take elevator near Central Lobby to 3rd floor, turn right past CS Lab.',
-      ),
-      const CampusRoom(
-        roomNumber: 'Room 214',
-        building: 'Main Academic Block',
-        floor: 2,
-        wing: 'North Wing',
-        landmarks: 'Second floor opposite the Database Systems seminar room.',
-      ),
-      const CampusRoom(
-        roomNumber: 'Room 410',
-        building: 'Innovation Wing',
-        floor: 4,
-        wing: 'West Wing',
-        landmarks: 'Fourth floor next to the Algorithms & Competitive Programming hub.',
-      ),
-      const CampusRoom(
-        roomNumber: 'Room 118',
-        building: 'Design & Media Block',
-        floor: 1,
-        wing: 'South Wing',
-        landmarks: 'Ground floor near the student coworking atrium.',
-      ),
-      const CampusRoom(
-        roomNumber: 'Room 322',
-        building: 'AI Research Center',
-        floor: 3,
-        wing: 'North Wing',
-        landmarks: 'Third floor past the Robotics studio.',
-      ),
-      const CampusRoom(
-        roomNumber: 'Room 204',
-        building: 'Main Academic Block',
-        floor: 2,
-        wing: 'West Wing',
-        landmarks: 'Second floor beside the Dean office.',
-      ),
-      const CampusRoom(
-        roomNumber: 'Atrium Study Lounge',
-        building: 'Main Academic Block',
-        floor: 1,
-        wing: 'Central Atrium',
-        landmarks: 'Ground floor main entrance, open tables beside the campus coffee bar.',
-      ),
-      const CampusRoom(
-        roomNumber: 'Collaboration Pod A',
-        building: 'Innovation Wing',
-        floor: 2,
-        wing: 'East Wing',
-        landmarks: 'Second floor glass pod near the Robotics & Hackathon open zone.',
-      ),
-      const CampusRoom(
-        roomNumber: 'AI Commons Hub',
-        building: 'AI Research Center',
-        floor: 1,
-        wing: 'South Wing',
-        landmarks: 'Ground floor shared student-faculty meetup tables opposite Reception.',
-      ),
-    ];
-    for (final r in rooms) {
+    for (final r in seed.rooms) {
       batch.insert('campus_rooms', r.toJson());
     }
-
-    final instructors = [
-      const Instructor(
-        id: 'inst_karimov',
-        name: 'Dr. A. Karimov',
-        subject: 'Mobile Programming',
-        department: 'Software Engineering',
-        room: 'Room 305',
-        building: 'Main Academic Block',
-        cohorts: ['SE-24', 'SE-25'],
-        bio: 'Specializes in Flutter architecture, Riverpod state management, and mobile UX.',
-        officeHoursSummary: 'Tue & Thu 14:00–15:00 (5-min slots)',
-        presenceStatus: 'available',
-        rating: 4.9,
-        avgReplyMinutes: 8,
-      ),
-      const Instructor(
-        id: 'inst_rashidova',
-        name: 'Prof. N. Rashidova',
-        subject: 'Databases & SQL',
-        department: 'Software Engineering',
-        room: 'Room 214',
-        building: 'Main Academic Block',
-        cohorts: ['SE-24', 'CS-24'],
-        bio: 'Focuses on relational schema design, query optimization, and SQLite.',
-        officeHoursSummary: 'Wed & Fri 10:00–11:00 (5-min slots)',
-        presenceStatus: 'available',
-        rating: 4.8,
-        avgReplyMinutes: 12,
-      ),
-      const Instructor(
-        id: 'inst_yusupov',
-        name: 'Dr. S. Yusupov',
-        subject: 'Algorithms & Data Structures',
-        department: 'Computer Science',
-        room: 'Room 410',
-        building: 'Innovation Wing',
-        cohorts: ['CS-24', 'SE-24', 'AI-24'],
-        bio: 'Competitive programming coach and graph algorithms researcher.',
-        officeHoursSummary: 'Mon & Thu 15:00–16:00 (5-min slots)',
-        presenceStatus: 'in_meeting',
-        rating: 4.9,
-        avgReplyMinutes: 10,
-      ),
-      const Instructor(
-        id: 'inst_aliyeva',
-        name: 'Ms. D. Aliyeva',
-        subject: 'Software Design',
-        department: 'Software Engineering',
-        room: 'Room 118',
-        building: 'Design & Media Block',
-        cohorts: ['SE-25', 'SE-24'],
-        bio: 'Teaches clean architecture, UML modeling, and design patterns.',
-        officeHoursSummary: 'Tue & Fri 11:00–12:00 (5-min slots)',
-        presenceStatus: 'available',
-        rating: 4.7,
-        avgReplyMinutes: 15,
-      ),
-      const Instructor(
-        id: 'inst_tursunov',
-        name: 'Dr. B. Tursunov',
-        subject: 'Applied Machine Learning',
-        department: 'AI & Data Science',
-        room: 'Room 322',
-        building: 'AI Research Center',
-        cohorts: ['AI-24', 'CS-24'],
-        bio: 'Advises student capstone projects on LLMs, Gemini APIs, and Edge AI.',
-        officeHoursSummary: 'Wed & Thu 16:00–17:00 (5-min slots)',
-        presenceStatus: 'available',
-        rating: 4.9,
-        avgReplyMinutes: 9,
-      ),
-      const Instructor(
-        id: 'inst_kadirova',
-        name: 'Ms. M. Kadirova',
-        subject: 'Computer Networks',
-        department: 'Computer Science',
-        room: 'Room 204',
-        building: 'Main Academic Block',
-        cohorts: ['CS-24', 'SE-25'],
-        bio: 'Guides labs on REST APIs, HTTP protocols, and backend security.',
-        officeHoursSummary: 'Mon & Wed 13:00–14:00 (5-min slots)',
-        presenceStatus: 'away',
-        rating: 4.6,
-        avgReplyMinutes: 18,
-      ),
-    ];
-
-    for (final inst in instructors) {
+    for (final inst in seed.instructors) {
       batch.insert('instructors', {
         'id': inst.id,
         'name': inst.name,
@@ -423,186 +265,45 @@ class LocalDatabase implements LocalDatabaseStore {
         'avg_reply_minutes': inst.avgReplyMinutes,
       });
     }
-
-    final now = DateTime.now();
-    final dates = List.generate(4, (offset) => DateTimeUtils.formatIsoDate(now.add(Duration(days: offset))));
-    final startHours = <String, int>{
-      'inst_karimov': 14,
-      'inst_rashidova': 10,
-      'inst_yusupov': 15,
-      'inst_aliyeva': 11,
-      'inst_tursunov': 16,
-      'inst_kadirova': 13,
-    };
-
-    String? karimovSlot0;
-    String? karimovSlot1;
-    String? rashidovaSlot2;
-
-    for (final inst in instructors) {
-      final windows = DateTimeUtils.generateFiveMinuteWindows(
-        startHour: startHours[inst.id] ?? 14,
-        durationBlocks: 12,
-      );
-      for (var dayIdx = 0; dayIdx < dates.length; dayIdx++) {
-        final d = dates[dayIdx];
-        for (var step = 0; step < windows.length; step++) {
-          final slotId = '${inst.id}_${d}_$step';
-          var isBooked = 0;
-          String? bookingId;
-          if (inst.id == 'inst_karimov' && dayIdx == 0 && (step == 0 || step == 1)) {
-            isBooked = 1;
-            bookingId = 'bk_seed_1';
-            if (step == 0) karimovSlot0 = slotId;
-            if (step == 1) karimovSlot1 = slotId;
-          } else if (inst.id == 'inst_rashidova' && dayIdx == 1 && step == 2) {
-            isBooked = 1;
-            bookingId = 'bk_seed_2';
-            rashidovaSlot2 = slotId;
-          } else if (inst.id == 'inst_yusupov' && dayIdx == 0 && step == 5) {
-            isBooked = 1;
-            bookingId = 'bk_seed_3';
-          }
-
-          batch.insert('slots', {
-            'id': slotId,
-            'instructor_id': inst.id,
-            'date': d,
-            'start_time': windows[step].$1,
-            'end_time': windows[step].$2,
-            'duration_minutes': 5,
-            'is_booked': isBooked,
-            'booking_id': bookingId,
-          });
-        }
-      }
+    for (final slot in seed.slots) {
+      batch.insert('slots', slot.toJson());
     }
-
-    batch.insert('bookings', {
-      'id': 'bk_seed_1',
-      'instructor_id': 'inst_karimov',
-      'instructor_name': 'Dr. A. Karimov',
-      'room': 'Room 305',
-      'slot_ids_json': jsonEncode([karimovSlot0 ?? 's1', karimovSlot1 ?? 's2']),
-      'date': dates[0],
-      'start_time': '14:00',
-      'end_time': '14:10',
-      'duration_minutes': 10,
-      'topic_category': 'Project Scope',
-      'reason': 'Review 5-minute slot Riverpod state layout for Team KIWI final app.',
-      'prep_notes': 'Bring go_router tree and SQLite ER diagram.',
-      'status': 'confirmed',
-      'created_at': now.toIso8601String(),
-    });
-    batch.insert('bookings', {
-      'id': 'bk_seed_2',
-      'instructor_id': 'inst_rashidova',
-      'instructor_name': 'Prof. N. Rashidova',
-      'room': 'Room 214',
-      'slot_ids_json': jsonEncode([rashidovaSlot2 ?? 's3']),
-      'date': dates[1],
-      'start_time': '10:10',
-      'end_time': '10:15',
-      'duration_minutes': 5,
-      'topic_category': 'Database Design',
-      'reason': 'Check composite index on 5-minute office-hour slots table.',
-      'prep_notes': 'Ask about foreign keys in sqflite.',
-      'status': 'confirmed',
-      'created_at': now.toIso8601String(),
-    });
-    batch.insert('bookings', {
-      'id': 'bk_seed_3',
-      'instructor_id': 'inst_yusupov',
-      'instructor_name': 'Dr. S. Yusupov',
-      'room': 'Room 410',
-      'slot_ids_json': jsonEncode(['inst_yusupov_${dates[0]}_5']),
-      'date': dates[0],
-      'start_time': '15:25',
-      'end_time': '15:30',
-      'duration_minutes': 5,
-      'topic_category': 'Exam Prep',
-      'reason': 'Clarify Dijkstra priority queue runtime proof from Lab 6.',
-      'prep_notes': 'Reviewed lecture slides 12-15.',
-      'status': 'completed',
-      'created_at': now.subtract(const Duration(days: 2)).toIso8601String(),
-    });
-
-    batch.insert('instructor_requests', {
-      'id': 'req_seed_1',
-      'instructor_id': 'inst_rashidova',
-      'instructor_name': 'Prof. N. Rashidova',
-      'preferred_date': dates[2],
-      'preferred_time': '11:30',
-      'duration_minutes': 10,
-      'reason': 'Need extra 10-min feedback on SQLite migration script before demo.',
-      'status': 'pending',
-      'instructor_reply': '',
-      'created_at': now.toIso8601String(),
-    });
-    batch.insert('instructor_requests', {
-      'id': 'req_seed_2',
-      'instructor_id': 'inst_yusupov',
-      'instructor_name': 'Dr. S. Yusupov',
-      'preferred_date': dates[3],
-      'preferred_time': '16:15',
-      'duration_minutes': 5,
-      'reason': 'Quick 5-min check on recursion tree boundary case.',
-      'status': 'accepted',
-      'instructor_reply': 'Confirmed for Room 410 at 16:15.',
-      'created_at': now.subtract(const Duration(days: 1)).toIso8601String(),
-    });
-
-    batch.insert('reminders', {
-      'id': 'rem_seed_1',
-      'booking_id': 'bk_seed_1',
-      'title': 'Dr. A. Karimov · 10-min slot',
-      'instructor_name': 'Dr. A. Karimov',
-      'date': dates[0],
-      'time': '14:00',
-      'minutes_before': 10,
-      'is_enabled': 1,
-      'note': 'Head to Room 305 (Main Academic Block, 3rd floor).',
-    });
-
-    batch.insert('notifications', {
-      'id': 'notif_seed_1',
-      'title': 'Booking Confirmed · Dr. A. Karimov',
-      'body': 'Your 10-minute slot (${dates[0]} at 14:00–14:10) in Room 305 is confirmed.',
-      'category': 'booking',
-      'created_at': now.subtract(const Duration(minutes: 40)).toIso8601String(),
-      'is_read': 0,
-      'related_route': '/bookings/bk_seed_1',
-    });
-    batch.insert('notifications', {
-      'id': 'notif_seed_2',
-      'title': 'Request Accepted · Dr. S. Yusupov',
-      'body': 'Dr. S. Yusupov accepted your 5-min custom request for 16:15.',
-      'category': 'request',
-      'created_at': now.subtract(const Duration(hours: 3)).toIso8601String(),
-      'is_read': 0,
-      'related_route': '/requests/req_seed_2',
-    });
-
-    batch.insert('meeting_notes', {
-      'id': 'note_seed_1',
-      'booking_id': 'bk_seed_3',
-      'content': 'Confirmed O((V + E) log V) complexity with binary heap adjacency list.',
-      'action_items': 'Rewrite Lab 6 test case #4 before Friday.',
-      'updated_at': now.subtract(const Duration(days: 1)).toIso8601String(),
-    });
-
-    batch.insert('reviews', {
-      'id': 'rev_seed_1',
-      'instructor_id': 'inst_yusupov',
-      'booking_id': 'bk_seed_3',
-      'rating': 5,
-      'comment': '5-minute slot was focused and solved my graph question right away!',
-      'helpful_tag': '5 min was enough',
-      'created_at': now.subtract(const Duration(days: 1)).toIso8601String(),
-    });
-
-    batch.insert('favorites', {'instructor_id': 'inst_karimov'});
-    batch.insert('favorites', {'instructor_id': 'inst_tursunov'});
+    for (final b in seed.bookings) {
+      batch.insert('bookings', {
+        'id': b.id,
+        'instructor_id': b.instructorId,
+        'instructor_name': b.instructorName,
+        'room': b.room,
+        'slot_ids_json': jsonEncode(b.slotIds),
+        'date': b.date,
+        'start_time': b.startTime,
+        'end_time': b.endTime,
+        'duration_minutes': b.durationMinutes,
+        'topic_category': b.topicCategory,
+        'reason': b.reason,
+        'prep_notes': b.prepNotes,
+        'status': b.status.value,
+        'created_at': b.createdAt,
+      });
+    }
+    for (final req in seed.requests) {
+      batch.insert('instructor_requests', req.toJson());
+    }
+    for (final rem in seed.reminders) {
+      batch.insert('reminders', rem.toJson());
+    }
+    for (final n in seed.notifications) {
+      batch.insert('notifications', n.toJson());
+    }
+    for (final note in seed.notes) {
+      batch.insert('meeting_notes', note.toJson());
+    }
+    for (final rev in seed.reviews) {
+      batch.insert('reviews', rev.toJson());
+    }
+    for (final favId in seed.favorites) {
+      batch.insert('favorites', {'instructor_id': favId});
+    }
 
     await batch.commit(noResult: true);
   }

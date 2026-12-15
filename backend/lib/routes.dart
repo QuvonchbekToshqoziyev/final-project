@@ -240,6 +240,38 @@ Router buildApiRouter(Database db) {
     }, statusCode: 201);
   });
 
+  router.patch('/api/bookings/<id>/reschedule', (Request req, String id) async {
+    final existing = db.select('SELECT * FROM bookings WHERE id = ?;', [id]);
+    if (existing.isEmpty) {
+      return _jsonResponse({'error': 'Booking not found'}, statusCode: 404);
+    }
+    final body = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
+    final rawSlots = (body['slots'] as List).cast<Map<String, dynamic>>();
+    if (rawSlots.isEmpty) {
+      return _jsonResponse({'error': 'New slots required'}, statusCode: 400);
+    }
+    final slotIds = rawSlots.map((s) => s['id'] as String).toList();
+    final newDate = rawSlots.first['date'] as String;
+    final startTime = rawSlots.first['start_time'] as String;
+    final endTime = rawSlots.last['end_time'] as String;
+    final durationMinutes = rawSlots.fold<int>(
+      0,
+      (sum, s) => sum + ((s['duration_minutes'] as num?)?.toInt() ?? 5),
+    );
+
+    db.execute('UPDATE slots SET is_booked = 0, booking_id = NULL WHERE booking_id = ?;', [id]);
+    for (final slotId in slotIds) {
+      db.execute('UPDATE slots SET is_booked = 1, booking_id = ? WHERE id = ?;', [id, slotId]);
+    }
+    db.execute(
+      'UPDATE bookings SET slot_ids_json = ?, date = ?, start_time = ?, end_time = ?, duration_minutes = ?, status = ? WHERE id = ?;',
+      [jsonEncode(slotIds), newDate, startTime, endTime, durationMinutes, 'confirmed', id],
+    );
+    final updated = _rowToMap(db.select('SELECT * FROM bookings WHERE id = ?;', [id]).first);
+    updated['slot_ids'] = jsonDecode(updated['slot_ids_json'] as String);
+    return _jsonResponse(updated);
+  });
+
   router.patch('/api/bookings/<id>', (Request req, String id) async {
     final body = jsonDecode(await req.readAsString()) as Map<String, dynamic>;
     final existing = db.select('SELECT * FROM bookings WHERE id = ?;', [id]);

@@ -44,8 +44,8 @@ class StudentAnalyticsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          GridView.count(
-            crossAxisCount: 2,
+          GridView.extent(
+            maxCrossAxisExtent: 260,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 10,

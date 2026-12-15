@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/booking.dart';
 import '../models/instructor_request.dart';
+import '../models/office_slot.dart';
 import '../models/session_review.dart';
 import 'local_database.dart';
 
@@ -116,6 +117,18 @@ class WebLocalHttpClient extends http.BaseClient {
       if (method == 'POST' && path == '/api/bookings') {
         final saved = await db.createBooking(Booking.fromJson(jsonDecode(bodyText) as Map<String, dynamic>));
         return jsonResp(saved.toJson(), 201);
+      }
+      if (method == 'PATCH' &&
+          path.startsWith('/api/bookings/') &&
+          path.endsWith('/reschedule')) {
+        final id = path.split('/')[3];
+        final body = jsonDecode(bodyText) as Map<String, dynamic>;
+        final slots = (body['slots'] as List)
+            .cast<Map<String, dynamic>>()
+            .map(OfficeSlot.fromJson)
+            .toList();
+        final updated = await db.rescheduleBooking(bookingId: id, newSlots: slots);
+        return jsonResp(updated.toJson());
       }
       if (method == 'PATCH' && path.startsWith('/api/bookings/')) {
         final id = path.substring('/api/bookings/'.length);

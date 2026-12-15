@@ -143,8 +143,12 @@ class OfficeHoursRepository {
   Future<Booking> rescheduleBooking({
     required String bookingId,
     required List<OfficeSlot> newSlots,
-  }) {
-    return localDb.rescheduleBooking(bookingId: bookingId, newSlots: newSlots);
+  }) async {
+    final raw = await apiClient.patchJson(
+      '/api/bookings/$bookingId/reschedule',
+      {'slots': newSlots.map((s) => s.toJson()).toList()},
+    ) as Map<String, dynamic>;
+    return Booking.fromJson(raw);
   }
 
   Future<List<InstructorRequest>> fetchRequests() async {

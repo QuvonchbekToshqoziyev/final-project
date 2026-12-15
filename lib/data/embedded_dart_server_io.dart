@@ -3,6 +3,7 @@ import 'dart:io';
 
 import '../models/booking.dart';
 import '../models/instructor_request.dart';
+import '../models/office_slot.dart';
 import '../models/session_review.dart';
 import 'local_database.dart';
 
@@ -148,6 +149,20 @@ class EmbeddedDartServer {
         final booking = Booking.fromJson(body);
         final saved = await _db.createBooking(booking);
         await _writeJson(req.response, saved.toJson(), status: 201);
+        return;
+      }
+
+      if (method == 'PATCH' &&
+          path.startsWith('/api/bookings/') &&
+          path.endsWith('/reschedule')) {
+        final id = path.split('/')[3];
+        final body = jsonDecode(await utf8.decoder.bind(req).join()) as Map<String, dynamic>;
+        final slots = (body['slots'] as List)
+            .cast<Map<String, dynamic>>()
+            .map(OfficeSlot.fromJson)
+            .toList();
+        final updated = await _db.rescheduleBooking(bookingId: id, newSlots: slots);
+        await _writeJson(req.response, updated.toJson());
         return;
       }
 
