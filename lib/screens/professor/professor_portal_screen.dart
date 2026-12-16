@@ -26,6 +26,7 @@ class ProfessorPortalScreen extends ConsumerStatefulWidget {
 
 class _ProfessorPortalScreenState extends ConsumerState<ProfessorPortalScreen> {
   String _bookingFilter = 'Active';
+  int _tabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -38,6 +39,11 @@ class _ProfessorPortalScreenState extends ConsumerState<ProfessorPortalScreen> {
 
     return Scaffold(
       appBar: KiwiAppBar(title: 'Professor Portal'),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.pushNamed(AppRoutes.professorExternalBooking),
+        icon: const Icon(Icons.person_add_alt_1),
+        label: const Text('Outside Appt'),
+      ),
       body: AsyncStateView(
         value: instructorsAsync,
         onRetry: () => ref.invalidate(allInstructorsProvider),
@@ -60,19 +66,71 @@ class _ProfessorPortalScreenState extends ConsumerState<ProfessorPortalScreen> {
               .toList();
 
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
             children: [
-              Card(
-                color: const Color(0xFFEEF3FF),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DropdownButtonFormField<String>(
+              Container(
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppTheme.navyPrimary, Color(0xFF214286)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 22,
+                          backgroundColor: Colors.white.withValues(alpha: 0.18),
+                          child: Text(
+                            currentProf.initials,
+                            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                currentProf.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800),
+                              ),
+                              Text(
+                                '${currentProf.subject} · ${currentProf.room}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Theme(
+                      data: Theme.of(context).copyWith(canvasColor: AppTheme.navyPrimary),
+                      child: DropdownButtonFormField<String>(
                         initialValue: currentProf.id,
                         isExpanded: true,
-                        decoration: const InputDecoration(labelText: 'Signed In Professor'),
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        decoration: InputDecoration(
+                          labelText: 'Switch Professor Account',
+                          labelStyle: const TextStyle(color: Colors.white70),
+                          filled: true,
+                          fillColor: Colors.white.withValues(alpha: 0.1),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(color: Colors.white24),
+                          ),
+                        ),
                         items: instructors
                             .map((i) => DropdownMenuItem(
                                   value: i.id,
@@ -83,70 +141,80 @@ class _ProfessorPortalScreenState extends ConsumerState<ProfessorPortalScreen> {
                           if (v != null) ref.read(selectedProfessorIdProvider.notifier).select(v);
                         },
                       ),
-                      const SizedBox(height: 12),
-                      Text('Live Presence · $freeCount open 5-min slots',
-                          style: Theme.of(context).textTheme.bodySmall),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: const [
-                          ('available', 'Available'),
-                          ('in_meeting', 'In Meeting'),
-                          ('away', 'Away'),
-                        ].map((entry) {
-                          final (code, label) = entry;
-                          return ChoiceChip(
-                            label: Text(label),
-                            selected: currentProf.presenceStatus == code,
-                            onSelected: busy
-                                ? null
-                                : (_) => ref.read(professorActionsProvider.notifier).setPresenceStatus(
-                                      instructorId: currentProf.id,
-                                      presenceStatus: code,
-                                    ),
-                          );
-                        }).toList(),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text('Live Presence · $freeCount open 5-min slots',
+                        style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: const [
+                        ('available', 'Available'),
+                        ('in_meeting', 'In Meeting'),
+                        ('away', 'Away'),
+                      ].map((entry) {
+                        final (code, label) = entry;
+                        return ChoiceChip(
+                          label: Text(label),
+                          selected: currentProf.presenceStatus == code,
+                          onSelected: busy
+                              ? null
+                              : (_) => ref.read(professorActionsProvider.notifier).setPresenceStatus(
+                                    instructorId: currentProf.id,
+                                    presenceStatus: code,
+                                  ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => context.pushNamed(AppRoutes.professorHours),
-                      icon: const Icon(Icons.schedule),
-                      label: const Text('Manage Hours'),
-                    ),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => context.pushNamed(AppRoutes.professorHours),
+                  icon: const Icon(Icons.grid_view_rounded),
+                  label: const Text('Manage 5-Min Hours & Reserve Slots'),
+                ),
+              ),
+              const SizedBox(height: 16),
+              SegmentedButton<int>(
+                segments: [
+                  ButtonSegment(
+                    value: 0,
+                    icon: const Icon(Icons.event_note_outlined),
+                    label: Text('Appointments (${allBookings.length})'),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      onPressed: () => context.pushNamed(AppRoutes.professorExternalBooking),
-                      icon: const Icon(Icons.person_add_alt_1),
-                      label: const Text('Add Outside Appt'),
-                    ),
+                  ButtonSegment(
+                    value: 1,
+                    icon: const Icon(Icons.inbox_outlined),
+                    label: Text('Requests (${profRequests.length})'),
                   ),
                 ],
+                selected: {_tabIndex},
+                onSelectionChanged: (s) => setState(() => _tabIndex = s.first),
               ),
-              const SizedBox(height: 18),
-              Text('Appointments (${allBookings.length})',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: ['Active', 'External', 'All'].map((tab) {
-                  return ChoiceChip(
-                    label: Text(tab),
-                    selected: _bookingFilter == tab,
-                    onSelected: (_) => setState(() => _bookingFilter = tab),
-                  );
-                }).toList(),
-              ),
+              const SizedBox(height: 14),
+              if (_tabIndex == 0) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    ('Active', Icons.upcoming_outlined),
+                    ('External', Icons.person_pin_outlined),
+                    ('All', Icons.apps_outlined),
+                  ].map((item) {
+                    final (tab, icon) = item;
+                    return ChoiceChip(
+                      avatar: Icon(icon, size: 16),
+                      label: Text(tab),
+                      selected: _bookingFilter == tab,
+                      onSelected: (_) => setState(() => _bookingFilter = tab),
+                    );
+                  }).toList(),
+                ),
               const SizedBox(height: 10),
               if (filteredBookings.isEmpty)
                 const Card(
@@ -226,10 +294,7 @@ class _ProfessorPortalScreenState extends ConsumerState<ProfessorPortalScreen> {
                     ),
                   );
                 }),
-              const SizedBox(height: 14),
-              Text('Custom Time Requests (${profRequests.length})',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
+              ] else ...[
               if (profRequests.isEmpty)
                 const Card(
                   child: Padding(
@@ -291,6 +356,7 @@ class _ProfessorPortalScreenState extends ConsumerState<ProfessorPortalScreen> {
                         ),
                       ),
                     )),
+              ],
             ],
           );
         },

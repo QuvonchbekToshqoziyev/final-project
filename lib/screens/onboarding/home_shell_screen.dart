@@ -183,8 +183,8 @@ class HomeShellScreen extends ConsumerWidget {
                 onAction: () => context.goNamed(AppRoutes.instructors),
               ),
               const SizedBox(height: 8),
-              GridView.count(
-                crossAxisCount: 2,
+              GridView.extent(
+                maxCrossAxisExtent: 260,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 10,
@@ -192,40 +192,28 @@ class HomeShellScreen extends ConsumerWidget {
                 childAspectRatio: 1.9,
                 children: [
                   _QuickActionCard(
-                    icon: Icons.people_outline,
-                    color: AppTheme.skyAccent,
-                    label: 'Browse Instructors',
-                    onTap: () => context.goNamed(AppRoutes.instructors),
-                  ),
-                  _QuickActionCard(
-                    icon: Icons.compare_arrows,
+                    icon: Icons.bolt,
                     color: AppTheme.emeraldSuccess,
-                    label: 'Compare 5-Min Slots',
-                    onTap: () => context.pushNamed(AppRoutes.slotCompare),
+                    label: 'Free Slots Today',
+                    onTap: () => context.pushNamed(AppRoutes.todayFreeSlots),
                   ),
                   _QuickActionCard(
                     icon: Icons.map_outlined,
                     color: AppTheme.amberWarning,
-                    label: 'Campus Room Finder',
+                    label: 'Campus Map',
                     onTap: () => context.pushNamed(AppRoutes.campusMap),
                   ),
                   _QuickActionCard(
-                    icon: Icons.forward_to_inbox_outlined,
+                    icon: Icons.auto_awesome_outlined,
                     color: AppTheme.indigoSoft,
-                    label: 'Custom Time Request',
-                    onTap: () => context.goNamed(AppRoutes.requests),
+                    label: 'AI Prep Hub',
+                    onTap: () => context.pushNamed(AppRoutes.aiHub),
                   ),
                   _QuickActionCard(
                     icon: Icons.alarm_outlined,
                     color: AppTheme.tealAccent,
                     label: 'Slot Reminders',
                     onTap: () => context.pushNamed(AppRoutes.reminders),
-                  ),
-                  _QuickActionCard(
-                    icon: Icons.insights_outlined,
-                    color: const Color(0xFFDB2777),
-                    label: 'My Analytics',
-                    onTap: () => context.pushNamed(AppRoutes.analytics),
                   ),
                 ],
               ),
