@@ -35,6 +35,7 @@ class _BookSlotScreenState extends ConsumerState<BookSlotScreen> {
   final _notesCtrl = TextEditingController();
   String _topicCategory = AppConstants.topicCategories.first;
   int? _overrideDurationMinutes;
+  String? _alternativeRoom;
   bool _submitting = false;
 
   @override
@@ -105,6 +106,8 @@ class _BookSlotScreenState extends ConsumerState<BookSlotScreen> {
   Widget build(BuildContext context) {
     final instructorAsync = ref.watch(instructorByIdProvider(widget.instructorId));
     final slotsAsync = ref.watch(instructorSlotsProvider(widget.instructorId));
+    final rooms = ref.watch(campusRoomsProvider).value ?? const [];
+    final commonRooms = rooms.where((r) => r.isCommonArea).toList();
     final selectedIds = ref.watch(selectedSlotIdsProvider);
 
     return Scaffold(
@@ -122,6 +125,7 @@ class _BookSlotScreenState extends ConsumerState<BookSlotScreen> {
                 return const Center(child: Text('Selected slot could not be found.'));
               }
               final summary = OfficeSlot.summarizeSelection(chosen);
+              final effectiveRoom = _alternativeRoom ?? inst.room;
 
               return SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
@@ -180,6 +184,31 @@ class _BookSlotScreenState extends ConsumerState<BookSlotScreen> {
                           if (v != null) setState(() => _topicCategory = v);
                         },
                       ),
+                      if (commonRooms.isNotEmpty) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          'Meeting Location',
+                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            ChoiceChip(
+                              label: Text('Office (${inst.room})'),
+                              selected: _alternativeRoom == null,
+                              onSelected: (_) => setState(() => _alternativeRoom = null),
+                            ),
+                            for (final alt in commonRooms)
+                              ChoiceChip(
+                                label: Text(alt.roomNumber),
+                                selected: _alternativeRoom == alt.roomNumber,
+                                onSelected: (_) => setState(() => _alternativeRoom = alt.roomNumber),
+                              ),
+                          ],
+                        ),
+                      ],
                       const SizedBox(height: 12),
                       Row(
                         children: [
@@ -214,20 +243,29 @@ class _BookSlotScreenState extends ConsumerState<BookSlotScreen> {
                           hintText: 'Files, slides, or specific question numbers to bring',
                         ),
                       ),
-                      const SizedBox(height: 20),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton(
-                          onPressed: _submitting
-                              ? null
-                              : () => _confirmBooking(inst.name, inst.room, chosen),
-                          child: _submitting
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                                )
-                              : Text('Confirm ${summary.durationMinutes}-Min Booking'),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.only(top: 12),
+                        decoration: BoxDecoration(
+                          border: Border(
+                            top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                          ),
+                        ),
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: _submitting
+                                ? null
+                                : () => _confirmBooking(inst.name, effectiveRoom, chosen),
+                            icon: _submitting
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                                  )
+                                : const Icon(Icons.check_circle_outline),
+                            label: Text('Confirm ${summary.durationMinutes}-Min Booking'),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
