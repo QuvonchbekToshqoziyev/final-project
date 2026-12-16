@@ -26,10 +26,10 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
     final bookingsAsync = ref.watch(bookingsProvider);
     final counts = ref.watch(bookingCountsProvider);
     final tabs = [
-      ('All', counts.all),
-      ('Upcoming', counts.upcoming),
-      ('Completed', counts.completed),
-      ('Cancelled', counts.cancelled),
+      ('All', counts.all, Icons.apps),
+      ('Upcoming', counts.upcoming, Icons.upcoming),
+      ('Completed', counts.completed, Icons.check_circle_outline),
+      ('Cancelled', counts.cancelled, Icons.cancel_outlined),
     ];
 
     return Scaffold(
@@ -52,10 +52,11 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: tabs.map((entry) {
-                final (tab, count) = entry;
+                final (tab, count, icon) = entry;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
+                    avatar: Icon(icon, size: 16),
                     label: Text('$tab ($count)'),
                     selected: _filter == tab,
                     onSelected: (_) => setState(() => _filter = tab),

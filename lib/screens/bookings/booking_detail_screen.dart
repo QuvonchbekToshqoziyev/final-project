@@ -56,10 +56,32 @@ class BookingDetailScreen extends ConsumerWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Text('Date: ${DateTimeUtils.friendlyDate(booking.date)}'),
-                      Text('Time: ${booking.timeRange} (${booking.durationMinutes} min · ${booking.slotCount} × 5m)'),
-                      Text('Room: ${booking.room}'),
-                      Text('Topic: ${booking.topicCategory}'),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _DetailTile(
+                            icon: Icons.calendar_today_outlined,
+                            label: 'Date',
+                            value: DateTimeUtils.friendlyDate(booking.date),
+                          ),
+                          _DetailTile(
+                            icon: Icons.schedule,
+                            label: 'Window',
+                            value: '${booking.timeRange} (${booking.durationMinutes}m)',
+                          ),
+                          _DetailTile(
+                            icon: Icons.meeting_room_outlined,
+                            label: 'Room',
+                            value: booking.room,
+                          ),
+                          _DetailTile(
+                            icon: Icons.label_outline,
+                            label: 'Topic',
+                            value: booking.topicCategory,
+                          ),
+                        ],
+                      ),
                       const Divider(height: 24),
                       const Text('Reason for meeting', style: TextStyle(fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
@@ -117,28 +139,85 @@ class BookingDetailScreen extends ConsumerWidget {
                   label: const Text('Check In & Start 5-Min Timer'),
                 ),
                 const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: () => context.pushNamed(
-                    AppRoutes.rescheduleBooking,
-                    pathParameters: {'bookingId': booking.id},
-                  ),
-                  icon: const Icon(Icons.update),
-                  label: const Text('Reschedule 5-Min Slot'),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
-                  onPressed: () => context.pushNamed(
-                    AppRoutes.cancelBooking,
-                    pathParameters: {'bookingId': booking.id},
-                  ),
-                  icon: const Icon(Icons.cancel_outlined),
-                  label: const Text('Cancel Booking'),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.pushNamed(
+                          AppRoutes.rescheduleBooking,
+                          pathParameters: {'bookingId': booking.id},
+                        ),
+                        icon: const Icon(Icons.update),
+                        label: const Text('Reschedule'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Theme.of(context).colorScheme.error,
+                          side: BorderSide(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.45)),
+                        ),
+                        onPressed: () => context.pushNamed(
+                          AppRoutes.cancelBooking,
+                          pathParameters: {'bookingId': booking.id},
+                        ),
+                        icon: const Icon(Icons.cancel_outlined),
+                        label: const Text('Cancel'),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _DetailTile extends StatelessWidget {
+  const _DetailTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: scheme.primary),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(label, style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant)),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
