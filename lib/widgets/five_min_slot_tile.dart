@@ -61,18 +61,34 @@ class FiveMinSlotTile extends StatelessWidget {
                 slot.startTime,
                 style: TextStyle(
                   color: textColor,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   fontSize: 13,
+                  decoration: disabled ? TextDecoration.lineThrough : null,
                 ),
               ),
               const SizedBox(height: 2),
-              Text(
-                disabled ? 'Booked' : '5 min',
-                style: TextStyle(
-                  color: subColor,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    disabled
+                        ? Icons.lock_outline
+                        : isSelected
+                            ? Icons.check_circle
+                            : Icons.circle,
+                    size: disabled || isSelected ? 11 : 7,
+                    color: subColor,
+                  ),
+                  const SizedBox(width: 3),
+                  Text(
+                    disabled ? 'Booked' : '5 min',
+                    style: TextStyle(
+                      color: subColor,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

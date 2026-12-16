@@ -104,36 +104,10 @@ class InstructorDetailScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      onPressed: () => context.pushNamed(
-                        AppRoutes.fiveMinSlotGrid,
-                        pathParameters: {'instructorId': inst.id},
-                      ),
-                      icon: const Icon(Icons.grid_view_rounded),
-                      label: const Text('Open 5-Min Grid'),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => context.pushNamed(
-                        AppRoutes.quickFiveMinBook,
-                        pathParameters: {'instructorId': inst.id},
-                      ),
-                      icon: const Icon(Icons.bolt),
-                      label: const Text('Quick 5-Min'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
               Text(
                 'Upcoming 5-Minute Slots',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
               const SizedBox(height: 8),
               AsyncStateView(
@@ -155,11 +129,11 @@ class InstructorDetailScreen extends ConsumerWidget {
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
+                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 132,
                           mainAxisSpacing: 8,
                           crossAxisSpacing: 8,
-                          childAspectRatio: 1.75,
+                          mainAxisExtent: 60,
                         ),
                         itemCount: daySlots.length,
                         itemBuilder: (context, idx) {
@@ -183,6 +157,40 @@ class InstructorDetailScreen extends ConsumerWidget {
                     ],
                   );
                 },
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.only(top: 12),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FilledButton.icon(
+                        onPressed: () => context.pushNamed(
+                          AppRoutes.quickFiveMinBook,
+                          pathParameters: {'instructorId': inst.id},
+                        ),
+                        icon: const Icon(Icons.bolt),
+                        label: const Text('Quick 5-Min'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.pushNamed(
+                          AppRoutes.fiveMinSlotGrid,
+                          pathParameters: {'instructorId': inst.id},
+                        ),
+                        icon: const Icon(Icons.grid_view_rounded),
+                        label: const Text('Full Grid'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           );

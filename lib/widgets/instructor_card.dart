@@ -101,11 +101,21 @@ class InstructorCard extends StatelessWidget {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.star_rounded, size: 15, color: Colors.amber),
+                            const Icon(Icons.star_rounded, size: 15, color: AppTheme.amberWarning),
                             const SizedBox(width: 2),
                             Text(
                               instructor.rating.toStringAsFixed(1),
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.bolt, size: 14, color: AppTheme.emeraldSuccess),
+                            Text(
+                              '~${instructor.avgReplyMinutes}m reply',
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                             ),
                           ],
                         ),
