@@ -57,27 +57,31 @@ class InstructorsListScreen extends ConsumerWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                if (selectedCohort != 'All')
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (selectedCohort != 'All')
+                    ActionChip(
+                      avatar: const Icon(Icons.groups_outlined, size: 16),
+                      label: Text('$selectedCohort Directory'),
+                      onPressed: () => context.pushNamed(
+                        AppRoutes.cohortDirectory,
+                        pathParameters: {'cohortCode': selectedCohort},
+                      ),
+                    ),
                   ActionChip(
-                    avatar: const Icon(Icons.groups_outlined, size: 16),
-                    label: Text('$selectedCohort Directory'),
+                    avatar: const Icon(Icons.apartment_outlined, size: 16),
+                    label: const Text('Departments'),
                     onPressed: () => context.pushNamed(
-                      AppRoutes.cohortDirectory,
-                      pathParameters: {'cohortCode': selectedCohort},
+                      AppRoutes.departmentOverview,
+                      pathParameters: {'department': 'Software Engineering'},
                     ),
                   ),
-                const SizedBox(width: 8),
-                ActionChip(
-                  avatar: const Icon(Icons.apartment_outlined, size: 16),
-                  label: const Text('Departments'),
-                  onPressed: () => context.pushNamed(
-                    AppRoutes.departmentOverview,
-                    pathParameters: {'department': 'Software Engineering'},
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 6),
