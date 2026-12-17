@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_constants.dart';
 import '../../core/app_theme.dart';
 import '../../core/date_time_utils.dart';
+import '../../models/booking.dart';
+import '../../models/instructor.dart';
+import '../../models/office_slot.dart';
+import '../../state/bookings_provider.dart';
+import '../../state/instructors_provider.dart';
 import '../../state/professor_provider.dart';
 import '../../state/slots_provider.dart';
 import '../../widgets/async_state_view.dart';
@@ -32,10 +38,186 @@ class _ProfessorHoursScreenState extends ConsumerState<ProfessorHoursScreen> {
     setState(() => _newStartTime = '$hh:$mm');
   }
 
+  Future<void> _openSlotSheet({
+    required OfficeSlot slot,
+    required Instructor? instructor,
+    required List<OfficeSlot> daySlots,
+    required Booking? existingBooking,
+  }) async {
+    var guestText = '';
+    var channel = 'Email';
+    var durationMins = 5;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetCtx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            final isReserved = slot.isBooked && existingBooking != null;
+            final isBlocked = slot.isBooked && existingBooking == null;
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                4,
+                20,
+                MediaQuery.of(ctx).viewInsets.bottom + 20,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${DateTimeUtils.friendlyDate(slot.date)} · ${slot.startTime}–${slot.endTime}',
+                      style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    const SizedBox(height: 8),
+                    if (isReserved) ...[
+                      Card(
+                        color: Theme.of(ctx).colorScheme.primaryContainer,
+                        child: ListTile(
+                          leading: Icon(
+                            Icons.event_busy,
+                            color: Theme.of(ctx).colorScheme.onPrimaryContainer,
+                          ),
+                          title: Text(existingBooking.topicCategory,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(ctx).colorScheme.onPrimaryContainer,
+                              )),
+                          subtitle: Text(
+                            '${existingBooking.timeRange} · ${existingBooking.reason}',
+                            style: TextStyle(color: Theme.of(ctx).colorScheme.onPrimaryContainer),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.tonalIcon(
+                          onPressed: () async {
+                            Navigator.of(sheetCtx).pop();
+                            await ref
+                                .read(professorActionsProvider.notifier)
+                                .updateAppointmentStatus(existingBooking.id, BookingStatus.cancelled);
+                          },
+                          icon: const Icon(Icons.lock_open),
+                          label: const Text('Release Reservation & Reopen Slot'),
+                        ),
+                      ),
+                    ] else if (isBlocked) ...[
+                      const Text('This slot is currently marked busy/unavailable.'),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () async {
+                            Navigator.of(sheetCtx).pop();
+                            await ref.read(professorActionsProvider.notifier).toggleSlotBlocked(slot);
+                          },
+                          icon: const Icon(Icons.check_circle_outline),
+                          label: const Text('Reopen 5-Min Slot'),
+                        ),
+                      ),
+                    ] else ...[
+                      const Text(
+                        'Mark Reserved for Outside-App Student',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        onChanged: (v) => guestText = v,
+                        decoration: const InputDecoration(
+                          labelText: 'Student Name (optional)',
+                          hintText: 'e.g., Azizbek · SE-24',
+                          isDense: true,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: ['Email', 'Walk-In', 'Telegram', 'Phone'].map((ch) {
+                          return ChoiceChip(
+                            label: Text(ch),
+                            selected: channel == ch,
+                            onSelected: (_) => setSheetState(() => channel = ch),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: AppConstants.slotDurationsMinutes.map((mins) {
+                          final ok = findContiguousWindow(daySlots, slot, mins ~/ 5) != null;
+                          return ChoiceChip(
+                            label: Text('$mins min'),
+                            selected: durationMins == mins,
+                            onSelected: ok ? (_) => setSheetState(() => durationMins = mins) : null,
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: FilledButton.icon(
+                              onPressed: instructor == null
+                                  ? null
+                                  : () async {
+                                      final chosen = findContiguousWindow(
+                                            daySlots,
+                                            slot,
+                                            durationMins ~/ 5,
+                                          ) ??
+                                          [slot];
+                                      final guest = guestText.trim().isEmpty
+                                          ? '$channel Student'
+                                          : guestText.trim();
+                                      Navigator.of(sheetCtx).pop();
+                                      await ref.read(professorActionsProvider.notifier).addExternalAppointment(
+                                            instructor: instructor,
+                                            chosenSlots: chosen,
+                                            guestName: guest,
+                                            channel: channel,
+                                            notes: 'Marked reserved by professor via $channel',
+                                          );
+                                    },
+                              icon: const Icon(Icons.bookmark_added_outlined),
+                              label: const Text('Mark Reserved'),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          OutlinedButton(
+                            onPressed: () async {
+                              Navigator.of(sheetCtx).pop();
+                              await ref.read(professorActionsProvider.notifier).toggleSlotBlocked(slot);
+                            },
+                            child: const Text('Block'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final profId = ref.watch(selectedProfessorIdProvider);
     final slotsAsync = ref.watch(instructorSlotsProvider(profId));
+    final instructor = ref.watch(instructorByIdProvider(profId)).value;
+    final bookings = ref.watch(bookingsProvider).value ?? const <Booking>[];
     final busy = ref.watch(professorActionsProvider);
 
     return Scaffold(
@@ -129,8 +311,19 @@ class _ProfessorHoursScreenState extends ConsumerState<ProfessorHoursScreen> {
                 ),
               ),
               const SizedBox(height: 8),
+              Wrap(
+                spacing: 12,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: const [
+                  _LegendDot(color: AppTheme.emeraldSuccess, label: 'Open'),
+                  _LegendDot(color: AppTheme.skyAccent, label: 'Reserved'),
+                  _LegendDot(color: AppTheme.amberWarning, label: 'Blocked'),
+                ],
+              ),
+              const SizedBox(height: 6),
               Text(
-                'Tap an open slot to block it, or tap a professor-blocked slot to reopen it.',
+                'Tap any slot to mark reserved (Email / Walk-In) or block/reopen it.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 10),
@@ -145,19 +338,22 @@ class _ProfessorHoursScreenState extends ConsumerState<ProfessorHoursScreen> {
                 GridView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 132,
                     mainAxisSpacing: 8,
                     crossAxisSpacing: 8,
-                    childAspectRatio: 1.7,
+                    mainAxisExtent: 60,
                   ),
                   itemCount: daySlots.length,
                   itemBuilder: (context, idx) {
                     final slot = daySlots[idx];
-                    final isStudentBooked =
+                    final linkedBooking = slot.bookingId == null
+                        ? null
+                        : bookings.where((b) => b.id == slot.bookingId).firstOrNull;
+                    final isReserved =
                         slot.isBooked && slot.bookingId != null && slot.bookingId != 'prof_blocked';
-                    final isProfBlocked = slot.isBooked && !isStudentBooked;
-                    final color = isStudentBooked
+                    final isProfBlocked = slot.isBooked && !isReserved;
+                    final color = isReserved
                         ? AppTheme.skyAccent
                         : isProfBlocked
                             ? AppTheme.amberWarning
@@ -165,9 +361,14 @@ class _ProfessorHoursScreenState extends ConsumerState<ProfessorHoursScreen> {
 
                     return InkWell(
                       borderRadius: BorderRadius.circular(10),
-                      onTap: busy || isStudentBooked
+                      onTap: busy
                           ? null
-                          : () => ref.read(professorActionsProvider.notifier).toggleSlotBlocked(slot),
+                          : () => _openSlotSheet(
+                                slot: slot,
+                                instructor: instructor,
+                                daySlots: daySlots,
+                                existingBooking: linkedBooking,
+                              ),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                         decoration: BoxDecoration(
@@ -175,20 +376,24 @@ class _ProfessorHoursScreenState extends ConsumerState<ProfessorHoursScreen> {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: color),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(slot.startTime,
-                                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                            Text(
-                              isStudentBooked
-                                  ? 'Booked'
-                                  : isProfBlocked
-                                      ? 'Blocked'
-                                      : 'Open',
-                              style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
-                            ),
-                          ],
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(slot.startTime,
+                                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                              Text(
+                                isReserved
+                                    ? 'Reserved'
+                                    : isProfBlocked
+                                        ? 'Blocked'
+                                        : 'Open',
+                                style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );
@@ -198,6 +403,25 @@ class _ProfessorHoursScreenState extends ConsumerState<ProfessorHoursScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  const _LegendDot({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        const SizedBox(width: 4),
+        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+      ],
     );
   }
 }
