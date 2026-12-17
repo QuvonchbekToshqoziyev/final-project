@@ -11,12 +11,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'test_helpers.dart';
 
 void main() {
-  testWidgets('All 41 screens render cleanly at 390x844 phone viewport with zero overflows or errors',
-      (tester) async {
-    await tester.binding.setSurfaceSize(const Size(390, 844));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+  for (final entry in <(String, Size, bool)>[
+    ('small phone 320x568', const Size(320, 568), false),
+    ('standard phone 390x844', const Size(390, 844), false),
+    ('dark mode phone 390x844', const Size(390, 844), true),
+    ('tablet 1024x768', const Size(1024, 768), false),
+  ]) {
+    final (label, size, dark) = entry;
+    testWidgets('All 41 screens render cleanly on $label with zero overflows or errors',
+        (tester) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    SharedPreferences.setMockInitialValues({'onboarding_done': true});
+    SharedPreferences.setMockInitialValues({'onboarding_done': true, 'dark_mode': dark});
     final prefs = PreferencesService(await SharedPreferences.getInstance());
     final db = (await tester.runAsync(() => LocalDatabase.open(inMemory: true)))!;
     final server = EmbeddedDartServer(db);
@@ -120,5 +127,6 @@ void main() {
     }
 
     expect(failures, isEmpty, reason: failures.join('\n'));
-  });
+    });
+  }
 }
