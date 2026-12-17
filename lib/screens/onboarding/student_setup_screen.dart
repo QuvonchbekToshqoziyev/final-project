@@ -77,13 +77,22 @@ class _StudentSetupScreenState extends ConsumerState<StudentSetupScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFEAF0FF), Color(0xFFF3F6FF)],
+                  gradient: LinearGradient(
+                    colors: Theme.of(context).brightness == Brightness.dark
+                        ? [
+                            Theme.of(context).colorScheme.surfaceContainerHigh,
+                            Theme.of(context).colorScheme.surfaceContainer,
+                          ]
+                        : const [Color(0xFFEAF0FF), Color(0xFFF3F6FF)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFD6E2FF)),
+                  border: Border.all(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Theme.of(context).colorScheme.outlineVariant
+                        : const Color(0xFFD6E2FF),
+                  ),
                 ),
                 child: Row(
                   children: [

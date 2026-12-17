@@ -59,7 +59,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         duration: const Duration(milliseconds: 300),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [currentSlide.bgTint, AppTheme.warmSurface],
+            colors: Theme.of(context).brightness == Brightness.dark
+                ? [
+                    currentSlide.accent.withValues(alpha: 0.18),
+                    Theme.of(context).colorScheme.surface,
+                  ]
+                : [currentSlide.bgTint, AppTheme.warmSurface],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -83,44 +88,51 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     onPageChanged: (index) => setState(() => _pageIndex = index),
                     itemBuilder: (context, index) {
                       final slide = _slides[index];
-                      return Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            height: 220,
-                            width: 260,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(24),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: slide.accent.withValues(alpha: 0.16),
-                                  blurRadius: 20,
-                                  offset: const Offset(0, 8),
+                      return LayoutBuilder(
+                        builder: (context, constraints) => SingleChildScrollView(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  height: constraints.maxHeight < 420 ? 150 : 220,
+                                  width: constraints.maxHeight < 420 ? 190 : 260,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(24),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: slide.accent.withValues(alpha: 0.16),
+                                        blurRadius: 20,
+                                        offset: const Offset(0, 8),
+                                      ),
+                                    ],
+                                  ),
+                                  clipBehavior: Clip.antiAlias,
+                                  child: Image.asset(
+                                    slide.asset,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                Text(
+                                  slide.title,
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall
+                                      ?.copyWith(fontWeight: FontWeight.w800),
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  slide.body,
+                                  textAlign: TextAlign.center,
+                                  style: Theme.of(context).textTheme.bodyLarge,
                                 ),
                               ],
                             ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Image.asset(
-                              slide.asset,
-                              fit: BoxFit.cover,
-                            ),
                           ),
-                          const SizedBox(height: 26),
-                          Text(
-                            slide.title,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            slide.body,
-                            textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                        ],
+                        ),
                       );
                     },
                   ),
