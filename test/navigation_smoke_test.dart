@@ -37,6 +37,9 @@ void main() {
 
   testWidgets('Persistent bottom nav stays identical across pages and sub-pages expose Back + Home',
       (tester) async {
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     SharedPreferences.setMockInitialValues({'onboarding_done': true});
     final prefs = PreferencesService(await SharedPreferences.getInstance());
     final db = (await tester.runAsync(() => LocalDatabase.open(inMemory: true)))!;
