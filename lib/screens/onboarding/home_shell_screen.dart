@@ -92,61 +92,69 @@ class HomeShellScreen extends ConsumerWidget {
                     ),
                   ],
                 ),
-                padding: const EdgeInsets.all(18),
-                child: Row(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Hello, ${profile.fullName.split(' ').first} (${profile.cohort})',
-                            style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            '$freeToday five-minute slots open today',
-                            style: const TextStyle(color: Colors.white70, fontSize: 13),
-                          ),
-                          const SizedBox(height: 14),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: AppTheme.navyPrimary,
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                ),
-                                onPressed: () => context.pushNamed(AppRoutes.todayFreeSlots),
-                                icon: const Icon(Icons.bolt, size: 18),
-                                label: const Text('5-Min Free Today'),
+                              Text(
+                                'Hello, ${profile.fullName.split(' ').first} (${profile.cohort})',
+                                style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
                               ),
-                              OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.white,
-                                  side: const BorderSide(color: Colors.white54),
-                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                                ),
-                                onPressed: () => context.pushNamed(AppRoutes.aiHub),
-                                icon: const Icon(Icons.auto_awesome, size: 18),
-                                label: const Text('AI Prep Hub'),
+                              const SizedBox(height: 4),
+                              Text(
+                                '$freeToday five-minute slots open today',
+                                style: const TextStyle(color: Colors.white70, fontSize: 13),
                               ),
                             ],
                           ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(width: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.asset(
+                            'assets/images/onboarding_slots.jpg',
+                            width: 68,
+                            height: 68,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(
-                        'assets/images/onboarding_slots.jpg',
-                        width: 84,
-                        height: 84,
-                        fit: BoxFit.cover,
-                      ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.icon(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: AppTheme.navyPrimary,
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                            ),
+                            onPressed: () => context.pushNamed(AppRoutes.todayFreeSlots),
+                            icon: const Icon(Icons.bolt, size: 17),
+                            label: const Text('Free 5-Min', maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Colors.white54),
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
+                            ),
+                            onPressed: () => context.pushNamed(AppRoutes.aiHub),
+                            icon: const Icon(Icons.auto_awesome, size: 17),
+                            label: const Text('AI Prep Hub', maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -220,12 +228,12 @@ class HomeShellScreen extends ConsumerWidget {
                 physics: const NeverScrollableScrollPhysics(),
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
-                childAspectRatio: 1.9,
+                childAspectRatio: 2.35,
                 children: [
                   _QuickActionCard(
                     icon: Icons.mark_email_read_outlined,
                     color: AppTheme.indigoSoft,
-                    label: 'Custom Request',
+                    label: 'Ask Time',
                     onTap: () => context.goNamed(AppRoutes.requests),
                   ),
                   _QuickActionCard(
