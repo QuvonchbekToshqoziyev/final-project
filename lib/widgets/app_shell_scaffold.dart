@@ -18,9 +18,7 @@ class AppShellScaffold extends StatelessWidget {
   int _selectedIndex(String location) {
     if (location.startsWith('/instructors') ||
         location.startsWith('/cohorts') ||
-        location.startsWith('/departments') ||
-        location.startsWith('/slots') ||
-        location.startsWith('/campus')) {
+        location.startsWith('/slots')) {
       return 1;
     }
     if (location.startsWith('/bookings') || location.startsWith('/book')) {

@@ -16,7 +16,6 @@ import '../screens/bookings/my_bookings_screen.dart';
 import '../screens/bookings/quick_five_min_book_screen.dart';
 import '../screens/bookings/reschedule_booking_screen.dart';
 import '../screens/instructors/cohort_directory_screen.dart';
-import '../screens/instructors/department_overview_screen.dart';
 import '../screens/instructors/instructor_search_screen.dart';
 import '../screens/instructors/instructors_list_screen.dart';
 import '../screens/onboarding/home_shell_screen.dart';
@@ -33,18 +32,15 @@ import '../screens/requests/reminder_form_screen.dart';
 import '../screens/requests/reminders_screen.dart';
 import '../screens/requests/request_detail_screen.dart';
 import '../screens/requests/session_review_screen.dart';
-import '../screens/slots/campus_map_screen.dart';
 import '../screens/slots/favorite_instructors_screen.dart';
 import '../screens/slots/five_min_slot_grid_screen.dart';
 import '../screens/slots/instructor_detail_screen.dart';
 import '../screens/slots/instructor_weekly_schedule_screen.dart';
-import '../screens/slots/room_finder_screen.dart';
-import '../screens/slots/slot_block_compare_screen.dart';
 import '../screens/slots/today_free_slots_screen.dart';
 import '../widgets/app_shell_scaffold.dart';
 import 'app_constants.dart';
 
-/// Builds the centralized GoRouter with 38 named routes and a persistent bottom-nav ShellRoute.
+/// Builds the centralized GoRouter with 37 named routes and a persistent bottom-nav ShellRoute.
 GoRouter createAppRouter({String initialLocation = '/splash'}) {
   return GoRouter(
     initialLocation: initialLocation,
@@ -100,13 +96,6 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
             ),
           ),
           GoRoute(
-            name: AppRoutes.departmentOverview,
-            path: '/departments/:department',
-            builder: (_, state) => DepartmentOverviewScreen(
-              department: state.pathParameters['department']!,
-            ),
-          ),
-          GoRoute(
             name: AppRoutes.instructorDetail,
             path: '/instructors/:instructorId',
             builder: (_, state) => InstructorDetailScreen(
@@ -128,26 +117,9 @@ GoRouter createAppRouter({String initialLocation = '/splash'}) {
             ),
           ),
           GoRoute(
-            name: AppRoutes.slotCompare,
-            path: '/slots/compare',
-            builder: (_, _) => const SlotBlockCompareScreen(),
-          ),
-          GoRoute(
             name: AppRoutes.todayFreeSlots,
             path: '/slots/today',
             builder: (_, _) => const TodayFreeSlotsScreen(),
-          ),
-          GoRoute(
-            name: AppRoutes.campusMap,
-            path: '/campus/buildings',
-            builder: (_, _) => const CampusMapScreen(),
-          ),
-          GoRoute(
-            name: AppRoutes.roomFinder,
-            path: '/campus/room/:roomNumber',
-            builder: (_, state) => RoomFinderScreen(
-              roomNumber: state.pathParameters['roomNumber']!,
-            ),
           ),
           GoRoute(
             name: AppRoutes.quickFiveMinBook,

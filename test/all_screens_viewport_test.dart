@@ -18,7 +18,7 @@ void main() {
     ('tablet 1024x768', const Size(1024, 768), false),
   ]) {
     final (label, size, dark) = entry;
-    testWidgets('All 41 screens render cleanly on $label with zero overflows or errors',
+    testWidgets('All 37 screens render cleanly on $label with zero overflows or errors',
         (tester) async {
       await tester.binding.setSurfaceSize(size);
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -40,14 +40,10 @@ void main() {
       '/instructors/search',
       '/instructors/favorites',
       '/cohorts/SE-24',
-      '/departments/Software%20Engineering',
       '/instructors/inst_karimov',
       '/instructors/inst_karimov/slots',
       '/instructors/inst_karimov/weekly',
-      '/slots/compare',
       '/slots/today',
-      '/campus/buildings',
-      '/campus/room/Room%20305',
       '/book/quick/inst_karimov',
       '/book/inst_karimov/${freeSlot.id}',
       '/bookings/confirmed/bk_seed_1',

@@ -82,13 +82,9 @@ class InstructorDetailScreen extends ConsumerWidget {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          ActionChip(
+                          Chip(
                             avatar: const Icon(Icons.meeting_room_outlined, size: 16),
                             label: Text('${inst.room} (${inst.building})'),
-                            onPressed: () => context.pushNamed(
-                              AppRoutes.roomFinder,
-                              pathParameters: {'roomNumber': inst.room},
-                            ),
                           ),
                           ActionChip(
                             avatar: const Icon(Icons.calendar_view_week, size: 16),

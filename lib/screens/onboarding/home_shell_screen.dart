@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/app_constants.dart';
 import '../../core/app_theme.dart';
 import '../../models/booking.dart';
-import '../../state/analytics_provider.dart';
 import '../../state/bookings_provider.dart';
 import '../../state/notifications_provider.dart';
 import '../../state/profile_provider.dart';
@@ -22,7 +21,6 @@ class HomeShellScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final unreadCount = ref.watch(notificationsProvider).value?.where((n) => !n.isRead).length ?? 0;
     final profile = ref.watch(studentProfileProvider);
-    final analytics = ref.watch(analyticsSummaryProvider);
     final freeToday = ref.watch(todayFreeSlotsProvider).value?.length ?? 0;
     final bookings = ref.watch(bookingsProvider).value ?? const [];
     final nextSession = ref.watch(nextUpcomingBookingProvider);
@@ -39,7 +37,7 @@ class HomeShellScreen extends ConsumerWidget {
           IconButton(
             tooltip: 'Professor Portal',
             onPressed: () => context.pushNamed(AppRoutes.professorPortal),
-            icon: const Icon(Icons.school_outlined),
+            icon: const Icon(Icons.badge_outlined),
           ),
           IconButton(
             tooltip: 'Notifications',
@@ -107,7 +105,7 @@ class HomeShellScreen extends ConsumerWidget {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            '$freeToday five-minute slots open today · ~${analytics.estimatedHoursSaved.toStringAsFixed(0)}h saved vs email',
+                            '$freeToday five-minute slots open today',
                             style: const TextStyle(color: Colors.white70, fontSize: 13),
                           ),
                           const SizedBox(height: 14),
@@ -115,18 +113,24 @@ class HomeShellScreen extends ConsumerWidget {
                             spacing: 8,
                             runSpacing: 8,
                             children: [
-                              FilledButton.tonalIcon(
+                              FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: Colors.white,
+                                  foregroundColor: AppTheme.navyPrimary,
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                                ),
                                 onPressed: () => context.pushNamed(AppRoutes.todayFreeSlots),
-                                icon: const Icon(Icons.bolt),
+                                icon: const Icon(Icons.bolt, size: 18),
                                 label: const Text('5-Min Free Today'),
                               ),
                               OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
                                   foregroundColor: Colors.white,
-                                  side: const BorderSide(color: Colors.white38),
+                                  side: const BorderSide(color: Colors.white54),
+                                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                 ),
                                 onPressed: () => context.pushNamed(AppRoutes.aiHub),
-                                icon: const Icon(Icons.auto_awesome),
+                                icon: const Icon(Icons.auto_awesome, size: 18),
                                 label: const Text('AI Prep Hub'),
                               ),
                             ],
@@ -153,25 +157,52 @@ class HomeShellScreen extends ConsumerWidget {
                   color: Theme.of(context).brightness == Brightness.dark
                       ? AppTheme.skyAccent.withValues(alpha: 0.18)
                       : const Color(0xFFE0F2FE),
-                  child: ListTile(
-                    leading: const CircleAvatar(
-                      backgroundColor: AppTheme.skyAccent,
-                      foregroundColor: Colors.white,
-                      child: Icon(Icons.timer_outlined),
-                    ),
-                    title: Text(
-                      'Next: ${nextSession.instructorName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text('${nextSession.room} · ${nextSession.timeRange} (${nextSession.durationMinutes}m)'),
-                    trailing: FilledButton.tonal(
-                      onPressed: () => context.pushNamed(
-                        AppRoutes.bookingCheckIn,
-                        pathParameters: {'bookingId': nextSession.id},
-                      ),
-                      child: const Text('Check In'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const CircleAvatar(
+                              radius: 18,
+                              backgroundColor: AppTheme.skyAccent,
+                              foregroundColor: Colors.white,
+                              child: Icon(Icons.timer_outlined, size: 20),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Next: ${nextSession.instructorName}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                                  ),
+                                  Text(
+                                    '${nextSession.room} · ${nextSession.timeRange} (${nextSession.durationMinutes}m)',
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () => context.pushNamed(
+                              AppRoutes.bookingCheckIn,
+                              pathParameters: {'bookingId': nextSession.id},
+                            ),
+                            icon: const Icon(Icons.login_rounded, size: 18),
+                            label: const Text('Check In & Start Timer'),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -192,28 +223,28 @@ class HomeShellScreen extends ConsumerWidget {
                 childAspectRatio: 1.9,
                 children: [
                   _QuickActionCard(
-                    icon: Icons.bolt,
-                    color: AppTheme.emeraldSuccess,
-                    label: 'Free Slots Today',
-                    onTap: () => context.pushNamed(AppRoutes.todayFreeSlots),
-                  ),
-                  _QuickActionCard(
-                    icon: Icons.map_outlined,
-                    color: AppTheme.amberWarning,
-                    label: 'Campus Map',
-                    onTap: () => context.pushNamed(AppRoutes.campusMap),
-                  ),
-                  _QuickActionCard(
-                    icon: Icons.auto_awesome_outlined,
+                    icon: Icons.mark_email_read_outlined,
                     color: AppTheme.indigoSoft,
-                    label: 'AI Prep Hub',
-                    onTap: () => context.pushNamed(AppRoutes.aiHub),
+                    label: 'Custom Request',
+                    onTap: () => context.goNamed(AppRoutes.requests),
                   ),
                   _QuickActionCard(
                     icon: Icons.alarm_outlined,
                     color: AppTheme.tealAccent,
-                    label: 'Slot Reminders',
+                    label: 'Slot Alerts',
                     onTap: () => context.pushNamed(AppRoutes.reminders),
+                  ),
+                  _QuickActionCard(
+                    icon: Icons.favorite_border_rounded,
+                    color: AppTheme.crimsonDanger,
+                    label: 'Favorites',
+                    onTap: () => context.pushNamed(AppRoutes.favoriteInstructors),
+                  ),
+                  _QuickActionCard(
+                    icon: Icons.search_rounded,
+                    color: AppTheme.emeraldSuccess,
+                    label: 'Find Professor',
+                    onTap: () => context.pushNamed(AppRoutes.instructorSearch),
                   ),
                 ],
               ),

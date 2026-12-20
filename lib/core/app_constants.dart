@@ -51,15 +51,11 @@ class AppRoutes {
   static const String instructors = 'instructors';
   static const String cohortDirectory = 'cohort_directory';
   static const String instructorSearch = 'instructor_search';
-  static const String departmentOverview = 'department_overview';
 
-  // Asrorjon — 5-Minute Slots & Campus Rooms
+  // Asrorjon — 5-Minute Slots
   static const String instructorDetail = 'instructor_detail';
   static const String fiveMinSlotGrid = 'five_min_slot_grid';
-  static const String slotCompare = 'slot_compare';
   static const String todayFreeSlots = 'today_free_slots';
-  static const String campusMap = 'campus_map';
-  static const String roomFinder = 'room_finder';
   static const String instructorWeekly = 'instructor_weekly';
   static const String favoriteInstructors = 'favorite_instructors';
 
