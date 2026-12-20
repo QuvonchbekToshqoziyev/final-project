@@ -73,11 +73,11 @@ class InstructorsListScreen extends ConsumerWidget {
                       ),
                     ),
                   ActionChip(
-                    avatar: const Icon(Icons.apartment_outlined, size: 16),
-                    label: const Text('Departments'),
+                    avatar: const Icon(Icons.filter_list_outlined, size: 16),
+                    label: const Text('Cohort & Dept Filter'),
                     onPressed: () => context.pushNamed(
-                      AppRoutes.departmentOverview,
-                      pathParameters: {'department': 'Software Engineering'},
+                      AppRoutes.cohortDirectory,
+                      pathParameters: {'cohortCode': selectedCohort == 'All' ? 'SE-24' : selectedCohort},
                     ),
                   ),
                 ],

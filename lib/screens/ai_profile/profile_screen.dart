@@ -77,13 +77,6 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.analytics_outlined),
-                  title: const Text('My Analytics'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.pushNamed(AppRoutes.analytics),
-                ),
-                const Divider(height: 1),
-                ListTile(
                   leading: const Icon(Icons.school_outlined),
                   title: const Text('Professor Portal (Manage Hours & Appts)'),
                   trailing: const Icon(Icons.chevron_right),

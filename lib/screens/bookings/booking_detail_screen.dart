@@ -102,11 +102,11 @@ class BookingDetailScreen extends ConsumerWidget {
                 runSpacing: 8,
                 children: [
                   ActionChip(
-                    avatar: const Icon(Icons.directions, size: 16),
-                    label: Text('Directions to ${booking.room}'),
+                    avatar: const Icon(Icons.person_outline, size: 16),
+                    label: const Text('Instructor Profile'),
                     onPressed: () => context.pushNamed(
-                      AppRoutes.roomFinder,
-                      pathParameters: {'roomNumber': booking.room},
+                      AppRoutes.instructorDetail,
+                      pathParameters: {'instructorId': booking.instructorId},
                     ),
                   ),
                   ActionChip(

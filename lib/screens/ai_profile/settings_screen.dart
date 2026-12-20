@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/app_constants.dart';
 import '../../state/app_dependencies_provider.dart';
 import '../../state/app_settings_provider.dart';
 import '../../state/bookings_provider.dart';
@@ -118,6 +120,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: const Text('Save Gemini Key'),
           ),
           const SizedBox(height: 20),
+          Text(
+            'Developer Tools',
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.analytics_outlined),
+              title: const Text('System & Usage Analytics'),
+              subtitle: const Text('Internal team metrics (bookings & slot usage)'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.pushNamed(AppRoutes.analytics),
+            ),
+          ),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             style: OutlinedButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
             onPressed: () async {
