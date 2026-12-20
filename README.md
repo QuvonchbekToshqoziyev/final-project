@@ -10,6 +10,14 @@ University students at New Uzbekistan University often wait 5–6 hours for emai
 - **Gemini AI Integration**: Google Gemini REST API (`gemini-2.0-flash`) with an intelligent offline fallback to craft concise meeting reasons, 5-minute talking points, and instructor recommendations.
 - **Persistent Storage**: `sqflite` + `shared_preferences` so bookings, reminders, favorites, AI prep history, theme, and profile survive app restarts.
 
+## Screenshots
+
+| Onboarding | Home Hub | Instructors | 5-Min Slot Picker |
+| :---: | :---: | :---: | :---: |
+| <img src="screenshots/1_onboarding.png" width="200" alt="Onboarding"> | <img src="screenshots/2_home.png" width="200" alt="Home Hub"> | <img src="screenshots/3_instructors.png" width="200" alt="Instructors"> | <img src="screenshots/4_five_min_grid.png" width="200" alt="5-Minute Slot Picker"> |
+| **My Bookings** | **Booking Details** | **AI Prep Hub** | **Professor Portal** |
+| <img src="screenshots/5_my_bookings.png" width="200" alt="My Bookings"> | <img src="screenshots/6_booking_detail.png" width="200" alt="Booking Details"> | <img src="screenshots/7_ai_hub.png" width="200" alt="AI Prep Hub"> | <img src="screenshots/8_professor_portal.png" width="200" alt="Professor Portal"> |
+
 ## How to Run
 1. **Install dependencies and run tests:**
    ```bash

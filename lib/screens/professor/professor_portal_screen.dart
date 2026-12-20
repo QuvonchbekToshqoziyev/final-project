@@ -40,6 +40,9 @@ class _ProfessorPortalScreenState extends ConsumerState<ProfessorPortalScreen> {
     return Scaffold(
       appBar: KiwiAppBar(title: 'Professor Portal'),
       floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppTheme.navyPrimary,
+        foregroundColor: Colors.white,
+        elevation: 2,
         onPressed: () => context.pushNamed(AppRoutes.professorExternalBooking),
         icon: const Icon(Icons.person_add_alt_1),
         label: const Text('Outside Appt'),
@@ -120,7 +123,7 @@ class _ProfessorPortalScreenState extends ConsumerState<ProfessorPortalScreen> {
                       child: DropdownButtonFormField<String>(
                         initialValue: currentProf.id,
                         isExpanded: true,
-                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        style: const TextStyle(fontFamily: 'Roboto', color: Colors.white, fontSize: 13),
                         decoration: InputDecoration(
                           labelText: 'Switch Professor Account',
                           labelStyle: const TextStyle(color: Colors.white70),

@@ -38,6 +38,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Roboto',
       colorScheme: colorScheme,
       scaffoldBackgroundColor: warmSurface,
       appBarTheme: const AppBarTheme(
@@ -91,9 +92,22 @@ class AppTheme {
       chipTheme: ChipThemeData(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         side: const BorderSide(color: Color(0xFFD8DEE9)),
-        selectedColor: navyPrimary,
-        secondarySelectedColor: skyAccent.withValues(alpha: 0.18),
-        labelStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+        backgroundColor: Colors.white,
+        selectedColor: skyAccent.withValues(alpha: 0.16),
+        secondarySelectedColor: skyAccent.withValues(alpha: 0.16),
+        checkmarkColor: navyPrimary,
+        labelStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF334155),
+        ),
+        secondaryLabelStyle: const TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+          color: navyPrimary,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -116,7 +130,7 @@ class AppTheme {
           backgroundColor: navyPrimary,
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
@@ -139,6 +153,7 @@ class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: 'Roboto',
       colorScheme: colorScheme,
       cardTheme: CardThemeData(
         elevation: 0,
@@ -176,7 +191,7 @@ class AppTheme {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontFamily: 'Roboto', fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
